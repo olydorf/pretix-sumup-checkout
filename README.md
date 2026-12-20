@@ -92,7 +92,11 @@ uv sync --python 3.12
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
+GH_TOKEN=$(gh auth token) uv run zizmor --persona=auditor .
 ```
+
+`GH_TOKEN` enables zizmor's online audits (e.g. that each pinned action SHA belongs to the
+upstream repository, not a fork).
 
 ### Releasing
 
