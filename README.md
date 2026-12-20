@@ -88,15 +88,14 @@ Switching **Checkout mode** to **SumUp Hosted Checkout page** supports Cards, Pa
 ## Development
 
 ```bash
-uv sync --python 3.12
+uv sync
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 GH_TOKEN=$(gh auth token) uv run zizmor --persona=auditor .
 ```
 
-`GH_TOKEN` enables zizmor's online audits (e.g. that each pinned action SHA belongs to the
-upstream repository, not a fork).
+`GH_TOKEN` enables `zizmor`'s online audits (e.g. verifying that each pinned action SHA belongs to the upstream repository, not a fork).
 
 ### Releasing
 
@@ -113,7 +112,27 @@ upstream repository, not a fork).
 
 Publishing uses PyPI [Trusted Publishing](https://docs.pypi.org/trusted-publishers/) from the separate `publish` job in `.github/workflows/release.yml` (environment `pypi`), so no API token is stored in the repository.
 
-GitHub Actions are pinned to commit SHAs with weekly Dependabot updates (`.github/dependabot.yml`). The CI Postgres image in `.github/workflows/ci.yml` is pinned by digest and updated manually.
+### Pinned dependencies
+
+Everything CI and the release build execute is pinned, with a minimum release age of 7 days (configured in `.github/dependabot.yml` and enforced manually for hand-updated pins) so a compromised upstream release is less likely to land immediately.
+
+| What | Pinned in | Updated |
+| --- | --- | --- |
+| GitHub Actions | Commit SHAs in `.github/workflows/` | Dependabot (weekly) |
+| Dev tools (`ruff`, `zizmor`, `pytest`, `pretix`) | `uv.lock` | Dependabot (weekly) |
+| Build dependencies (`setuptools`, `pretix-plugin-build`, `Django`) | `build-constraints.txt` (with hashes) | Manually (see below) |
+| `uv` | `version:` on `setup-uv` in each workflow | Manually (use a version listed in `setup-uv`'s known checksums) |
+| Python | `.python-version` | Manually |
+| Runner image | `runs-on` in `.github/workflows/` | Manually |
+| CI Postgres image | Digest in `.github/workflows/ci.yml` | Manually |
+
+To regenerate `build-constraints.txt` (keep the requirements list in sync with `[build-system] requires` in `pyproject.toml`):
+
+```bash
+printf 'setuptools>=61\npretix-plugin-build\n' | uv pip compile - --universal --generate-hashes --exclude-newer "7 days" -o build-constraints.txt
+```
+
+> **Note:** System packages installed via `apt` (`gettext`) are pulled from the Ubuntu archive at run time and are not pinned.
 
 ## License
 

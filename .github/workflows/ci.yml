@@ -15,39 +15,44 @@ concurrency:
 jobs:
   lint:
     name: lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
       - run: uv run --locked --only-group lint ruff check .
       - run: uv run --locked --only-group lint ruff format --check .
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
-      - run: uv build && unzip -l dist/*.whl | grep -q 'locale/de/LC_MESSAGES/django.mo'
+      - run: uv build --build-constraints build-constraints.txt --require-hashes
+      - run: unzip -l dist/*.whl | grep -q 'locale/de/LC_MESSAGES/django.mo'
 
   zizmor:
     name: zizmor
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
       - run: uv run --locked --only-group lint zizmor --persona=auditor --format=github .
         env:
           GH_TOKEN: ${{ github.token }}
 
   test:
     name: test (${{ matrix.pretix }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
         pretix: ["pretix~=2026.10.0", "pretix~=2026.9.0"]
     services:
       postgres:
-        image: postgres:16.16-alpine3.25@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+        image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_DB: pretix_test
           POSTGRES_USER: pretix
@@ -68,13 +73,13 @@ jobs:
       PRETIX_DB_PORT: "5432"
       PRETIX_SPEC: ${{ matrix.pretix }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
-      - run: uv sync --no-install-project
+          version: "0.13.12"
+      - run: uv sync --locked --no-install-project
       - run: uv pip install "$PRETIX_SPEC" -e .
       - run: uv run --no-sync python -c "import pretix; print('Testing against pretix', pretix.__version__)"
       - run: uv run --no-sync pytest -v --create-db

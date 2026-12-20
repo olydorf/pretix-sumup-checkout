@@ -14,16 +14,14 @@ concurrency:
 jobs:
   check-openapi:
     name: check-openapi
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
-        with:
-          python-version: "3.12"
       - name: Verify required SumUp OpenAPI endpoints are present and not deprecated
         run: |
-          uv run --no-project --with requests python - <<'EOF'
+          python3 - <<'EOF'
+          import json
           import sys
-          import requests
+          import urllib.request
 
           REQUIRED = [
               ("get", "/v0.1/memberships"),
@@ -37,13 +35,12 @@ jobs:
               ("post", "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds"),
           ]
 
-          resp = requests.get(
+          req = urllib.request.Request(
               "https://developer.sumup.com/openapi.json",
               headers={"User-Agent": "pretix-sumup-checkout-ci/0.1.0"},
-              timeout=30,
           )
-          resp.raise_for_status()
-          paths = resp.json().get("paths", {})
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              paths = json.load(resp).get("paths", {})
 
           errors = []
           for method, path in REQUIRED:
