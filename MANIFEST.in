@@ -3,3 +3,4 @@ recursive-include pretix_sumup_checkout/templates *
 recursive-include pretix_sumup_checkout/static *
 recursive-include pretix_sumup_checkout/locale *.po *.mo
 prune tests
+global-exclude .DS_Store *.py[cod]

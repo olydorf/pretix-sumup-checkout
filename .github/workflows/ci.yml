@@ -5,18 +5,29 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
+    name: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
       - run: uv run --no-project --with ruff ruff check .
       - run: uv run --no-project --with ruff ruff format --check .
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
       - run: uv build && unzip -l dist/*.whl | grep -q 'locale/de/LC_MESSAGES/django.mo'
 
   test:
+    name: test (${{ matrix.pretix }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -24,7 +35,7 @@ jobs:
         pretix: ["pretix~=2026.10.0", "pretix~=2026.9.0"]
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16.16-alpine3.25@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
         env:
           POSTGRES_DB: pretix_test
           POSTGRES_USER: pretix
@@ -43,12 +54,15 @@ jobs:
       PRETIX_DB_PASSWORD: pretix
       PRETIX_DB_HOST: 127.0.0.1
       PRETIX_DB_PORT: "5432"
+      PRETIX_SPEC: ${{ matrix.pretix }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           python-version: "3.12"
       - run: uv sync --no-install-project
-      - run: uv pip install "${{ matrix.pretix }}" -e .
+      - run: uv pip install "$PRETIX_SPEC" -e .
       - run: uv run --no-sync python -c "import pretix; print('Testing against pretix', pretix.__version__)"
       - run: uv run --no-sync pytest -v --create-db

@@ -96,10 +96,20 @@ uv run ruff format --check .
 
 ### Releasing
 
-Bump `__version__` in `pretix_sumup_checkout/__init__.py`, update `CHANGELOG.md`, then push a
-matching tag (`git tag v0.1.0 && git push origin v0.1.0`). `.github/workflows/release.yml` builds
-and publishes to PyPI via [Trusted Publishing](https://docs.pypi.org/trusted-publishers/); the
-PyPI project trusts workflow `release.yml` in environment `pypi`, so no API token is stored.
+1. Bump `__version__` in `pretix_sumup_checkout/__init__.py` and update `CHANGELOG.md`.
+2. Merge the changes into `main`.
+3. Push a matching signed tag:
+
+   ```bash
+   git tag -s v0.1.0 -m v0.1.0 && git push origin v0.1.0
+   ```
+
+4. Wait for the `Release` workflow (`.github/workflows/release.yml`) to build the package and pause for approval.
+5. Have a maintainer other than the tag pusher approve the `pypi` environment deployment.
+
+Publishing uses PyPI [Trusted Publishing](https://docs.pypi.org/trusted-publishers/) from the separate `publish` job in `.github/workflows/release.yml` (environment `pypi`), so no API token is stored in the repository.
+
+GitHub Actions are pinned to commit SHAs with weekly Dependabot updates (`.github/dependabot.yml`). The CI Postgres image in `.github/workflows/ci.yml` is pinned by digest and updated manually.
 
 ## License
 
