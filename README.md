@@ -114,14 +114,14 @@ Publishing uses PyPI [Trusted Publishing](https://docs.pypi.org/trusted-publishe
 
 ### Pinned dependencies
 
-Everything CI and the release build execute is pinned, with a minimum release age of 7 days (configured in `.github/dependabot.yml` and enforced manually for hand-updated pins) so a compromised upstream release is less likely to land immediately.
+Everything CI and the release build execute is pinned, with a minimum release age of 7 days (configured in `.github/dependabot.yml`, in `[tool.uv] exclude-newer` for `uv.lock`, and enforced manually for hand-updated pins) so a compromised upstream release is less likely to land immediately.
 
 | What | Pinned in | Updated |
 | --- | --- | --- |
 | GitHub Actions | Commit SHAs in `.github/workflows/` | Dependabot (weekly) |
 | Dev tools (`ruff`, `zizmor`, `pytest`, `pretix`) | `uv.lock` | Dependabot (weekly) |
 | Build dependencies (`setuptools`, `pretix-plugin-build`, `Django`) | `build-constraints.txt` (with hashes) | Manually (see below) |
-| `uv` | `version:` on `setup-uv` in each workflow | Manually (use a version listed in `setup-uv`'s known checksums) |
+| `uv` | `version:` on `setup-uv` in each workflow | Manually (use a version listed in `setup-uv`'s known checksums; `require-checksums` fails the job otherwise) |
 | Python | `.python-version` | Manually |
 | Runner image | `runs-on` in `.github/workflows/` | Manually |
 | CI Postgres image | Digest in `.github/workflows/ci.yml` | Manually |

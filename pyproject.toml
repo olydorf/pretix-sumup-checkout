@@ -50,6 +50,9 @@ lint = [
     "zizmor>=1.33",
 ]
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.setuptools]
 include-package-data = true
 

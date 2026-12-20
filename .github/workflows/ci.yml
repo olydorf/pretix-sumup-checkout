@@ -23,6 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.12"
+          require-checksums: "true"
       - run: uv run --locked --only-group lint ruff check .
       - run: uv run --locked --only-group lint ruff format --check .
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
@@ -39,6 +40,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.12"
+          require-checksums: "true"
       - run: uv run --locked --only-group lint zizmor --persona=auditor --format=github .
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,6 +81,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.12"
+          require-checksums: "true"
       - run: uv sync --locked --no-install-project
       - run: uv pip install "$PRETIX_SPEC" -e .
       - run: uv run --no-sync python -c "import pretix; print('Testing against pretix', pretix.__version__)"
