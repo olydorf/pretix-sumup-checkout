@@ -1,0 +1,53 @@
+{% load i18n %}
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">{% trans "SumUp connection summary" %}</h3>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>{% trans "Live credentials" %}</dt>
+            <dd>
+                {% if live_source == "server" %}
+                    <span class="label label-success">{% trans "Configured via server configuration" %}</span>
+                {% elif live_source == "event" %}
+                    <span class="label label-info">{% trans "Configured in event settings" %}</span>
+                {% else %}
+                    <span class="label label-default">{% trans "Not configured" %}</span>
+                {% endif %}
+                {% if live_merchant_code %}
+                    — <code>{{ live_merchant_code }}</code>
+                    {% if live_merchant_name %}({{ live_merchant_name }}){% endif %}
+                {% endif %}
+            </dd>
+
+            <dt>{% trans "Sandbox credentials" %}</dt>
+            <dd>
+                {% if sandbox_source == "server" %}
+                    <span class="label label-success">{% trans "Configured via server configuration" %}</span>
+                {% elif sandbox_source == "event" %}
+                    <span class="label label-info">{% trans "Configured in event settings" %}</span>
+                {% else %}
+                    <span class="label label-default">{% trans "Not configured" %}</span>
+                {% endif %}
+                {% if sandbox_merchant_code %}
+                    — <code>{{ sandbox_merchant_code }}</code>
+                    {% if sandbox_merchant_name %}({{ sandbox_merchant_name }}){% endif %}
+                {% endif %}
+            </dd>
+
+            {% if cached_methods %}
+                <dt>{% trans "Enabled methods" %}</dt>
+                <dd>{{ cached_methods|join:", " }}</dd>
+            {% endif %}
+
+            <dt>{% trans "Webhook URL" %}</dt>
+            <dd><code>{{ webhook_url }}</code></dd>
+        </dl>
+
+        {% if not webhook_is_https %}
+            <div class="alert alert-warning">
+                {% trans "Site URL is not HTTPS. SumUp webhooks will not be registered; periodic polling will handle payment confirmation instead." %}
+            </div>
+        {% endif %}
+    </div>
+</div>

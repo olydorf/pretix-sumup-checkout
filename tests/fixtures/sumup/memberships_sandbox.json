@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "created_at": "2026-12-16T19:12:27.447292Z",
+      "id": "mem_aPXAFGX368CqFy9G5oTZ9B2eEsUKwouGJO0G",
+      "permissions": [
+        "create_moto_payments",
+        "create_referral",
+        "full_transaction_history_view",
+        "refund_transactions"
+      ],
+      "resource": {
+        "attributes": {
+          "company_name": "ticket-test",
+          "is_test_account": true,
+          "merchant_code": "M_SANDBOX_01",
+          "merchant_country": "DE",
+          "merchant_id": 25189024
+        },
+        "created_at": "2026-12-16T19:12:27.447292Z",
+        "id": "M_SANDBOX_01",
+        "name": "ticket-test",
+        "type": "merchant",
+        "updated_at": "2026-12-16T19:12:27.447292Z"
+      },
+      "resource_id": "M_SANDBOX_01",
+      "roles": [
+        "role_admin",
+        "role_owner"
+      ],
+      "status": "accepted",
+      "type": "merchant",
+      "updated_at": "2026-12-16T19:12:27.447292Z"
+    },
+    {
+      "created_at": "2026-12-11T13:56:18.22849Z",
+      "id": "mem_LIVE_MEMBERSHIP_01",
+      "permissions": [
+        "create_moto_payments",
+        "full_transaction_history_view",
+        "refund_transactions"
+      ],
+      "resource": {
+        "attributes": {
+          "merchant_code": "M_LIVE_01",
+          "merchant_country": "DE",
+          "merchant_id": 10000001
+        },
+        "created_at": "2023-12-19T15:03:43.142778Z",
+        "id": "M_LIVE_01",
+        "name": "",
+        "type": "merchant",
+        "updated_at": "2023-12-19T15:03:43.142778Z"
+      },
+      "resource_id": "M_LIVE_01",
+      "roles": [
+        "role_manager"
+      ],
+      "status": "accepted",
+      "type": "merchant",
+      "updated_at": "2026-12-11T13:56:18.22849Z"
+    }
+  ],
+  "total_count": 2
+}

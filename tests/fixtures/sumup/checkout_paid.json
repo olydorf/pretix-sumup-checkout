@@ -1,0 +1,41 @@
+{
+  "amount": 10,
+  "checkout_reference": "phase0-s1-frictionless-ea8277bd",
+  "checkout_type": "checkout",
+  "currency": "EUR",
+  "date": "2026-12-20T20:34:50.251+00:00",
+  "description": "Phase 0 spike (s1-frictionless)",
+  "hosted_checkout": {
+    "enabled": true
+  },
+  "hosted_checkout_url": "https://checkout.sumup.com/pay/c-23b2bca5-c5c4-480a-807f-ed6b0b3bc36f",
+  "id": "23b2bca5-c5c4-480a-807f-ed6b0b3bc36f",
+  "merchant_code": "M_SANDBOX_01",
+  "merchant_country": "DE",
+  "merchant_name": "ticket-test",
+  "merchant_sandbox": true,
+  "pay_to_email": "sandbox@example.com",
+  "purpose": "CHECKOUT",
+  "redirect_url": "http://127.0.0.1:8769/return?ref=phase0-s1-frictionless-ea8277bd",
+  "status": "PAID",
+  "transaction_code": "TAAA7746TYK",
+  "transaction_id": "acf9caea-64b7-4f60-9eb7-811025fb752e",
+  "transactions": [
+    {
+      "amount": 10,
+      "auth_code": "000001",
+      "currency": "EUR",
+      "entry_mode": "CUSTOMER_ENTRY",
+      "id": "acf9caea-64b7-4f60-9eb7-811025fb752e",
+      "installments_count": 1,
+      "internal_id": 12991931128,
+      "merchant_code": "M_SANDBOX_01",
+      "payment_type": "ECOM",
+      "status": "SUCCESSFUL",
+      "timestamp": "2026-12-20T20:35:16.247026693Z",
+      "transaction_code": "TAAA7746TYK"
+    }
+  ],
+  "user_id": "a53a28be-040a-4f08-9e11-bd55eea5242d",
+  "valid_until": "2026-12-20T20:49:50Z"
+}

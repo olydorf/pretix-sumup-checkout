@@ -1,0 +1,54 @@
+name: SumUp OpenAPI Contract Check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check-openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Verify required SumUp OpenAPI endpoints are present and not deprecated
+        run: |
+          uv run --no-project --with requests python - <<'EOF'
+          import sys
+          import requests
+
+          REQUIRED = [
+              ("get", "/v0.1/memberships"),
+              ("get", "/v1/merchants/{merchant_code}"),
+              ("get", "/v0.1/merchants/{merchant_code}/payment-methods"),
+              ("post", "/v0.1/checkouts"),
+              ("get", "/v0.1/checkouts/{checkout_id}"),
+              ("get", "/v0.1/checkouts"),
+              ("delete", "/v0.1/checkouts/{checkout_id}"),
+              ("get", "/v2.1/merchants/{merchant_code}/transactions"),
+              ("post", "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds"),
+          ]
+
+          resp = requests.get(
+              "https://developer.sumup.com/openapi.json",
+              headers={"User-Agent": "pretix-sumup-checkout-ci/0.1.0"},
+              timeout=30,
+          )
+          resp.raise_for_status()
+          paths = resp.json().get("paths", {})
+
+          errors = []
+          for method, path in REQUIRED:
+              op = (paths.get(path) or {}).get(method)
+              if op is None:
+                  errors.append(f"MISSING: {method.upper()} {path}")
+              elif op.get("deprecated"):
+                  errors.append(f"DEPRECATED: {method.upper()} {path}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: all {len(REQUIRED)} required SumUp OpenAPI operations are active.")
+          EOF

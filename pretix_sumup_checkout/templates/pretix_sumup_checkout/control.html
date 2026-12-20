@@ -1,0 +1,44 @@
+{% load i18n %}
+<dl class="dl-horizontal">
+    {% if payment_info.checkout_id %}
+        <dt>{% trans "Checkout ID" %}</dt>
+        <dd><code>{{ payment_info.checkout_id }}</code></dd>
+    {% endif %}
+    {% if payment_info.reference %}
+        <dt>{% trans "Reference" %}</dt>
+        <dd><code>{{ payment_info.reference }}</code></dd>
+    {% endif %}
+    {% if payment_info.transaction_code %}
+        <dt>{% trans "Transaction code" %}</dt>
+        <dd><code>{{ payment_info.transaction_code }}</code></dd>
+    {% endif %}
+    {% if payment_info.transaction_id %}
+        <dt>{% trans "Transaction ID" %}</dt>
+        <dd><code>{{ payment_info.transaction_id }}</code></dd>
+    {% endif %}
+    {% if payment_info.status %}
+        <dt>{% trans "SumUp status" %}</dt>
+        <dd>{{ payment_info.status }}</dd>
+    {% endif %}
+    {% if payment_info.sandbox %}
+        <dt>{% trans "Environment" %}</dt>
+        <dd><span class="label label-warning">{% trans "Sandbox" %}</span></dd>
+    {% endif %}
+    {% if payment_info.last_sync %}
+        <dt>{% trans "Last synchronized" %}</dt>
+        <dd>{{ payment_info.last_sync }}</dd>
+    {% endif %}
+</dl>
+
+{% if payment_info.checkout_id %}
+    <form
+        method="post"
+        action="{% url 'plugins:pretix_sumup_checkout:control_sync' organizer=event.organizer.slug event=event.slug payment=payment.pk %}"
+    >
+        {% csrf_token %}
+        <button type="submit" class="btn btn-default btn-sm">
+            <span class="fa fa-refresh" aria-hidden="true"></span>
+            {% trans "Sync with SumUp" %}
+        </button>
+    </form>
+{% endif %}

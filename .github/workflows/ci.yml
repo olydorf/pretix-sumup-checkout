@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --no-project --with ruff ruff check .
+      - run: uv run --no-project --with ruff ruff format --check .
+      - run: uv build && unzip -l dist/*.whl | grep -q 'locale/de/LC_MESSAGES/django.mo'
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pretix: ["pretix~=2026.10.0", "pretix~=2026.9.0"]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pretix_test
+          POSTGRES_USER: pretix
+          POSTGRES_PASSWORD: pretix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PRETIX_DB_BACKEND: postgresql
+      PRETIX_DB_NAME: pretix_test
+      PRETIX_DB_USER: pretix
+      PRETIX_DB_PASSWORD: pretix
+      PRETIX_DB_HOST: 127.0.0.1
+      PRETIX_DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --no-install-project
+      - run: uv pip install "${{ matrix.pretix }}" -e .
+      - run: uv run --no-sync python -c "import pretix; print('Testing against pretix', pretix.__version__)"
+      - run: uv run --no-sync pytest -v --create-db

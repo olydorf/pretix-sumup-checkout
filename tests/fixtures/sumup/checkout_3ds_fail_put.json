@@ -1,0 +1,38 @@
+{
+  "amount": 13,
+  "checkout_reference": "phase0-api-3ds-fail-04f0603d",
+  "checkout_type": "checkout",
+  "currency": "EUR",
+  "date": "2026-12-20T20:33:06.990+00:00",
+  "description": "Phase 0 API spike (3ds-fail)",
+  "hosted_checkout": {
+    "enabled": true
+  },
+  "hosted_checkout_url": "https://checkout.sumup.com/pay/c-e06e8bbc-079b-4ee9-8f2a-37c8e532b4db",
+  "id": "e06e8bbc-079b-4ee9-8f2a-37c8e532b4db",
+  "merchant_code": "M_SANDBOX_01",
+  "merchant_country": "DE",
+  "merchant_name": "ticket-test",
+  "merchant_sandbox": true,
+  "pay_to_email": "sandbox@example.com",
+  "purpose": "CHECKOUT",
+  "redirect_url": "http://127.0.0.1:8769/return?ref=phase0-api-3ds-fail-04f0603d",
+  "status": "FAILED",
+  "transactions": [
+    {
+      "amount": 13,
+      "currency": "EUR",
+      "entry_mode": "CUSTOMER_ENTRY",
+      "id": "5b050b3a-d640-410d-a270-46008a75e9cd",
+      "installments_count": 1,
+      "internal_id": 12991920106,
+      "merchant_code": "M_SANDBOX_01",
+      "payment_type": "ECOM",
+      "status": "FAILED",
+      "timestamp": "2026-12-20T20:33:07.793085669Z",
+      "transaction_code": "TAAA7746CVV"
+    }
+  ],
+  "user_id": "a53a28be-040a-4f08-9e11-bd55eea5242d",
+  "valid_until": "2026-12-20T20:48:06Z"
+}

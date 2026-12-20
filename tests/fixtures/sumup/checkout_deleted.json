@@ -1,0 +1,24 @@
+{
+  "amount": 5,
+  "checkout_reference": "phase0-api-delete-test-1bcbe3c4",
+  "checkout_type": "checkout",
+  "currency": "EUR",
+  "date": "2026-12-20T20:33:08.875+00:00",
+  "description": "Phase 0 API spike (delete-test)",
+  "hosted_checkout": {
+    "enabled": true
+  },
+  "hosted_checkout_url": "https://checkout.sumup.com/pay/c-31bbc06a-39e6-42eb-9491-57283ef98f24",
+  "id": "31bbc06a-39e6-42eb-9491-57283ef98f24",
+  "merchant_code": "M_SANDBOX_01",
+  "merchant_country": "DE",
+  "merchant_name": "ticket-test",
+  "merchant_sandbox": true,
+  "pay_to_email": "sandbox@example.com",
+  "purpose": "CHECKOUT",
+  "redirect_url": "http://127.0.0.1:8769/return?ref=phase0-api-delete-test-1bcbe3c4",
+  "status": "EXPIRED",
+  "transactions": [],
+  "user_id": "a53a28be-040a-4f08-9e11-bd55eea5242d",
+  "valid_until": "2026-12-20T20:33:09.033925805Z"
+}

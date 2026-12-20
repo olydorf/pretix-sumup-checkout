@@ -1,0 +1,15 @@
+{
+  "type": "https://developer.sumup.com/problem/bad-request",
+  "detail": "Refund failed.",
+  "status": 400,
+  "title": "Bad Request",
+  "errors": [
+    {
+      "code": "max_amount",
+      "detail": "Invalid amount.",
+      "reason": "Bad request",
+      "max_refundable_amount": 0
+    }
+  ],
+  "trace_id": "168bc331fb606e36aa8d63165f6bf8e9"
+}

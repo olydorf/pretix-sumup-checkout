@@ -1,0 +1,7 @@
+{
+  "available_payment_methods": [
+    {
+      "id": "card"
+    }
+  ]
+}

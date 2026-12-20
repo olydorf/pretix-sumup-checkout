@@ -1,0 +1,19 @@
+{
+  "next_step": {
+    "mechanism": [
+      "browser",
+      "iframe"
+    ],
+    "method": "POST",
+    "payload": {},
+    "pre_action": {
+      "method": "POST",
+      "payload": {
+        "threeDSMethodData": "eyJ0aHJlZURTTWV0aG9kTm90aWZpY2F0aW9uVVJMIjoiaHR0cHM6Ly90ZXN0Lm9wcHdhLmNvbS9jb25uZWN0b3JzL2FyX3NpbXVsYXRvci8zZHMyO2pzZXNzaW9uaWQ9Qzc3NDgwRTVGMjVBODJBMDU3RTlFOEQ3RUNERTVFN0IudWF0MDEtdm0tY29uMDM_YXN5bmNzb3VyY2U9QUNJXzNEU18yJnR5cGU9bWV0aG9kTm90aWZpY2F0aW9uJm5kY2lkPThhYzdhNGM4NzU3NDRiYmEwMTc1NzYzMDJiYzgwNzVkXzIzNjczOTNmMjI3NjQ4NWM5ZWU1YzE4ZjAyNzVkMGI0IiwidGhyZWVEU1NlcnZlclRyYW5zSUQiOiI4MjY4N2Y4YS03NTBiLTRkM2MtODZiNC1iMTMzYTNkNmNlODIifQ"
+      },
+      "url": "https://test.ppipe.net/connectors/demo/submit?action=ACI3DS2AccessControlServer&acsRequest=METHOD"
+    },
+    "redirect_url": "http://127.0.0.1:8769/return?ref=phase0-api-decline-11-47661f34",
+    "url": "https://test.oppwa.com/connectors/asyncresponse_simulator;jsessionid=C77480E5F25A82A057E9E8D7ECDE5E7B.uat01-vm-con03?asyncsource=ACI_3DS_2&type=methodRedirect&cdkForward=true&ndcid=8ac7a4c875744bba017576302bc8075d_2367393f2276485c9ee5c18f0275d0b4"
+  }
+}

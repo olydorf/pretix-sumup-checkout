@@ -1,0 +1,23 @@
+{% load i18n %}
+<dl class="dl-horizontal">
+    {% if refund_info.refund_id %}
+        <dt>{% trans "SumUp Refund ID" %}</dt>
+        <dd><code>{{ refund_info.refund_id }}</code></dd>
+    {% endif %}
+    {% if refund_info.transaction_id %}
+        <dt>{% trans "Transaction ID" %}</dt>
+        <dd><code>{{ refund_info.transaction_id }}</code></dd>
+    {% endif %}
+    {% if refund_info.source %}
+        <dt>{% trans "Source" %}</dt>
+        <dd>{{ refund_info.source }}</dd>
+    {% endif %}
+    {% if refund_info.error_code %}
+        <dt>{% trans "Error code" %}</dt>
+        <dd><code>{{ refund_info.error_code }}</code></dd>
+    {% endif %}
+    {% if refund_info.error %}
+        <dt>{% trans "Error message" %}</dt>
+        <dd class="text-danger">{{ refund_info.error }}</dd>
+    {% endif %}
+</dl>

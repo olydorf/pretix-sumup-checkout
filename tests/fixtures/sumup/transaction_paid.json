@@ -1,0 +1,79 @@
+{
+  "amount": 10.0,
+  "auth_code": "000001",
+  "card": {
+    "last_4_digits": "0091",
+    "type": "VISA"
+  },
+  "client_transaction_id": "phase0-s1-frictionless-ea8277bd-946830394",
+  "currency": "EUR",
+  "entry_mode": "customer entry",
+  "events": [
+    {
+      "amount": 9.75,
+      "deducted_amount": 0.0,
+      "deducted_fee_amount": 0.0,
+      "fee_amount": 0.25,
+      "id": 12082517133,
+      "installment_number": 1,
+      "payout_reference": "SUMUP PID",
+      "status": "SCHEDULED",
+      "timestamp": "2026-12-20T20:35:31.819Z",
+      "transaction_id": "acf9caea-64b7-4f60-9eb7-811025fb752e",
+      "type": "PAYOUT"
+    }
+  ],
+  "fee_amount": 0.25,
+  "id": "acf9caea-64b7-4f60-9eb7-811025fb752e",
+  "installments_count": 1,
+  "internal_id": 12991931128,
+  "links": [
+    {
+      "href": "https://receipts-ng.sumup.com/v0.1/receipts/acf9caea-64b7-4f60-9eb7-811025fb752e?mid=M_SANDBOX_01&format=svg",
+      "rel": "receipt",
+      "type": "image/svg+xml"
+    },
+    {
+      "href": "https://receipts-ng.sumup.com/v0.1/receipts/acf9caea-64b7-4f60-9eb7-811025fb752e?mid=M_SANDBOX_01&format=png",
+      "rel": "receipt",
+      "type": "image/png"
+    },
+    {
+      "href": "https://api.sumup.com/v0.2/refund/acf9caea-64b7-4f60-9eb7-811025fb752e?merchant_code=M_SANDBOX_01",
+      "max_amount": 10.0,
+      "min_amount": 0.2,
+      "rel": "refund",
+      "type": "application/json"
+    }
+  ],
+  "local_time": "2026-12-20T21:35:15.961+01:00",
+  "location": {},
+  "merchant_code": "M_SANDBOX_01",
+  "payment_type": "ECOM",
+  "payout_plan": "SINGLE_PAYMENT",
+  "payout_type": "BANK_ACCOUNT",
+  "payouts_received": 0,
+  "payouts_total": 1,
+  "product_summary": "Phase 0 spike (s1-frictionless)",
+  "products": [],
+  "simple_payment_type": "CC_CUSTOMER_ENTERED",
+  "simple_status": "SUCCESSFUL",
+  "status": "SUCCESSFUL",
+  "timestamp": "2026-12-20T20:35:15.961Z",
+  "tip_amount": 0.0,
+  "transaction_code": "TAAA7746TYK",
+  "transaction_events": [
+    {
+      "amount": 9.75,
+      "due_date": "2026-12-21",
+      "event_type": "PAYOUT",
+      "id": 12082517133,
+      "installment_number": 1,
+      "status": "PENDING",
+      "timestamp": "2026-12-20T20:35:31.819Z"
+    }
+  ],
+  "username": "sandbox@example.com",
+  "vat_amount": 0.0,
+  "verification_method": "none"
+}

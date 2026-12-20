@@ -1,0 +1,119 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: pretix-sumup-checkout\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "SumUp Checkout"
+msgstr "SumUp Checkout"
+
+msgid "Card, Apple Pay, Google Pay, PayPal"
+msgstr "Karte, Apple Pay, Google Pay, PayPal"
+
+msgid "SumUp sandbox mode is active for test orders. No real charges will be made."
+msgstr "Der SumUp-Sandbox-Modus ist für Testbestellungen aktiv. Es erfolgen keine echten Abbuchungen."
+
+msgid "You will complete your payment via SumUp on the next step."
+msgstr "Sie schließen Ihre Zahlung im nächsten Schritt über SumUp ab."
+
+msgid "Pay order"
+msgstr "Bestellung bezahlen"
+
+msgid "Complete your payment"
+msgstr "Zahlung abschließen"
+
+msgid "Order %(code)s"
+msgstr "Bestellung %(code)s"
+
+msgid "This payment session has expired. Please return to your order to start a new payment."
+msgstr "Diese Zahlungssitzung ist abgelaufen. Bitte kehren Sie zu Ihrer Bestellung zurück, um eine neue Zahlung zu starten."
+
+msgid "Return to order"
+msgstr "Zurück zur Bestellung"
+
+msgid "Processing your payment. Please confirm with your bank if prompted."
+msgstr "Ihre Zahlung wird verarbeitet. Bitte bestätigen Sie diese bei Bedarf bei Ihrer Bank."
+
+msgid "The payment could not be completed. You can check the status or try again."
+msgstr "Die Zahlung konnte nicht abgeschlossen werden. Sie können den Status prüfen oder es erneut versuchen."
+
+msgid "Check payment status"
+msgstr "Zahlungsstatus prüfen"
+
+msgid "Having trouble loading the payment form?"
+msgstr "Probleme beim Laden des Zahlungsformulars?"
+
+msgid "Pay on SumUp's page"
+msgstr "Auf der SumUp-Seite bezahlen"
+
+msgid "Back to order"
+msgstr "Zurück zur Bestellung"
+
+msgid "Your SumUp payment has not been completed yet."
+msgstr "Ihre SumUp-Zahlung wurde noch nicht abgeschlossen."
+
+msgid "Continue payment"
+msgstr "Zahlung fortsetzen"
+
+msgid "Your previous SumUp payment session has expired. Please start a new payment below."
+msgstr "Ihre vorherige SumUp-Zahlungssitzung ist abgelaufen. Bitte starten Sie unten eine neue Zahlung."
+
+msgid "Your payment is currently being processed by SumUp."
+msgstr "Ihre Zahlung wird derzeit von SumUp verarbeitet."
+
+msgid "We are checking your payment. You will receive an email as soon as it is confirmed."
+msgstr "Wir prüfen Ihre Zahlung. Sie erhalten eine E-Mail, sobald sie bestätigt wurde."
+
+msgid "We could not start the payment. Please contact the event organizer."
+msgstr "Die Zahlung konnte nicht gestartet werden. Bitte wenden Sie sich an den Veranstalter."
+
+msgid "We could not start the payment with SumUp. Please try again."
+msgstr "Die Zahlung mit SumUp konnte nicht gestartet werden. Bitte versuchen Sie es erneut."
+
+msgid "We could not resume the payment with SumUp. Please try again."
+msgstr "Die Zahlung mit SumUp konnte nicht fortgesetzt werden. Bitte versuchen Sie es erneut."
+
+msgid "This payment has already been completed at SumUp."
+msgstr "Diese Zahlung wurde bei SumUp bereits abgeschlossen."
+
+msgid "Sync with SumUp"
+msgstr "Mit SumUp synchronisieren"
+
+msgid "Payment status synchronized with SumUp."
+msgstr "Zahlungsstatus mit SumUp synchronisiert."
+
+msgid "This payment has already been completed at SumUp. Use 'Sync with SumUp' to confirm it."
+msgstr "Diese Zahlung wurde bei SumUp bereits abgeschlossen. Nutzen Sie „Mit SumUp synchronisieren“, um sie zu bestätigen."
+
+msgid "Configure at least live or sandbox SumUp credentials before enabling."
+msgstr "Bitte mindestens Live- oder Sandbox-Zugangsdaten für SumUp konfigurieren, bevor der Anbieter aktiviert wird."
+
+msgid "SumUp connection summary"
+msgstr "SumUp-Verbindungsübersicht"
+
+msgid "Live credentials"
+msgstr "Live-Zugangsdaten"
+
+msgid "Sandbox credentials"
+msgstr "Sandbox-Zugangsdaten"
+
+msgid "Configured via server configuration"
+msgstr "Über Serverkonfiguration eingerichtet"
+
+msgid "Configured in event settings"
+msgstr "In den Veranstaltungseinstellungen eingerichtet"
+
+msgid "Not configured"
+msgstr "Nicht eingerichtet"
+
+msgid "Enabled methods"
+msgstr "Aktivierte Zahlungsarten"
+
+msgid "Webhook URL"
+msgstr "Webhook-URL"
+
+msgid "Another refund is already in progress."
+msgstr "Eine andere Erstattung läuft bereits."

@@ -1,0 +1,69 @@
+{% extends "pretixpresale/event/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Pay order" %}{% endblock %}
+
+{% block content %}
+<h2>{% trans "Complete your payment" %}</h2>
+
+{% if expired %}
+    <div class="alert alert-warning">
+        <p>{% trans "This payment session has expired. Please return to your order to start a new payment." %}</p>
+        <p>
+            <a href="{{ order_url }}" class="btn btn-primary">
+                {% trans "Return to order" %}
+            </a>
+        </p>
+    </div>
+{% else %}
+    <p>
+        {% blocktrans trimmed with code=order.code %}
+            Order {{ code }}
+        {% endblocktrans %}
+    </p>
+
+    <div id="sumup-status" class="alert alert-info" hidden>
+        <span class="fa fa-spinner fa-spin" aria-hidden="true"></span>
+        {% trans "Processing your payment. Please confirm with your bank if prompted." %}
+    </div>
+
+    <div id="sumup-error" class="alert alert-danger" hidden>
+        <p>{% trans "The payment could not be completed. You can check the status or try again." %}</p>
+        <p>
+            <a href="{{ return_url }}" class="btn btn-default">
+                {% trans "Check payment status" %}
+            </a>
+        </p>
+    </div>
+
+    <div id="sumup-card"></div>
+
+    {% if hosted_url %}
+        <div id="sumup-fallback" class="alert alert-warning" hidden>
+            <p>{% trans "Having trouble loading the payment form?" %}</p>
+            <p>
+                <a href="{{ hosted_url }}" class="btn btn-primary" rel="noopener">
+                    {% trans "Pay on SumUp's page" %}
+                </a>
+            </p>
+        </div>
+    {% endif %}
+
+    <p class="text-muted">
+        <a href="{{ order_url }}">{% trans "Back to order" %}</a>
+    </p>
+
+    {{ sumup_config|json_script:"sumup-config" }}
+    <script
+        id="sumup-sdk"
+        src="https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js"
+        nonce="{{ csp_nonce }}"
+        async
+    ></script>
+    <script
+        src="{% static 'pretix_sumup_checkout/pay.js' %}"
+        nonce="{{ csp_nonce }}"
+        defer
+    ></script>
+{% endif %}
+{% endblock %}
