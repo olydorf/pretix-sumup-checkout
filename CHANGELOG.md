@@ -2,7 +2,7 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-21
 
 - Initial release.
 - SumUp Payment Widget (default) and Hosted Checkout mode on a unified checkout flow.
