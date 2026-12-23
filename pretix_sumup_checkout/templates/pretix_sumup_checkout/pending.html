@@ -8,6 +8,8 @@
     </p>
 {% elif is_expired %}
     <p>{% trans "Your previous SumUp payment session has expired. Please start a new payment below." %}</p>
+{% elif payment.state == "failed" %}
+    <p>{% trans "Your SumUp payment failed. Please try again below or choose another payment method." %}</p>
 {% else %}
     <p>{% trans "Your payment is currently being processed by SumUp." %}</p>
 {% endif %}

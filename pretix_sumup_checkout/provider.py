@@ -15,10 +15,13 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import transaction
 from django.http import HttpRequest
 from django.template.loader import get_template
+from django.templatetags.static import static
 from django.utils.dateparse import parse_datetime
+from django.utils.html import format_html
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 from i18nfield.forms import I18nFormField, I18nTextInput
+from i18nfield.strings import LazyI18nString
 from pretix.base.forms import SECRET_REDACTED, SecretKeySettingsField
 from pretix.base.models import Order, OrderPayment, OrderRefund
 from pretix.base.payment import BasePaymentProvider, PaymentException
@@ -33,7 +36,7 @@ from .client import (
     to_major_float,
     to_minor,
 )
-from .sync import reconcile_transit_refund, sum_sumup_refunds, to_decimal
+from .sync import OPEN_PAYMENT_STATES, reconcile_transit_refund, sum_sumup_refunds, to_decimal
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +93,9 @@ class SumUpCheckout(BasePaymentProvider):
 
     @property
     def public_name(self):
-        return self.settings.get("public_name") or _("Card, Apple Pay, Google Pay, PayPal")
+        return str(
+            self.settings.get("public_name", as_type=LazyI18nString) or _("Card payment with SumUp")
+        )
 
     @property
     def test_mode_message(self):
@@ -245,6 +250,13 @@ class SumUpCheckout(BasePaymentProvider):
                         help_text=_(
                             "Label shown to customers during checkout. Leave blank for default."
                         ),
+                    ),
+                ),
+                (
+                    "preselect",
+                    forms.BooleanField(
+                        label=_("Preselect this payment method"),
+                        required=False,
                     ),
                 ),
             ]
@@ -481,10 +493,14 @@ class SumUpCheckout(BasePaymentProvider):
         return True
 
     def payment_form_render(self, request: HttpRequest, **kwargs) -> str:
-        return str(_("You will complete your payment via SumUp on the next step."))
+        notice = self.checkout_confirm_render(request)
+        if self.settings.get("preselect", as_type=bool):
+            script = static("pretix_sumup_checkout/preselect.js")
+            return format_html('{}<script src="{}" defer></script>', notice, script)
+        return notice
 
     def checkout_confirm_render(self, request: HttpRequest, **kwargs) -> str:
-        return self.payment_form_render(request, **kwargs)
+        return str(_("You will complete your payment via SumUp on the next step."))
 
     # ── Checkout creation & execution ──
 
@@ -603,7 +619,7 @@ class SumUpCheckout(BasePaymentProvider):
         else:
             target_url = self._pay_view_url(payment)
 
-        if request and request.session.get("iframe_session", False):
+        if mode == "hosted" and request and request.session.get("iframe_session", False):
             return safelink(target_url, framebreak=True)
         return target_url
 
@@ -644,19 +660,19 @@ class SumUpCheckout(BasePaymentProvider):
         mode = info.get("mode") or self.settings.get("mode") or "widget"
 
         continue_url = None
-        if is_valid and info.get("checkout_id"):
+        if is_valid and payment.state in OPEN_PAYMENT_STATES and info.get("checkout_id"):
             if mode == "hosted":
                 continue_url = info.get("hosted_checkout_url") or None
+                if continue_url and request and request.session.get("iframe_session", False):
+                    continue_url = safelink(continue_url, framebreak=True)
             else:
                 continue_url = self._pay_view_url(payment)
-            if continue_url and request and request.session.get("iframe_session", False):
-                continue_url = safelink(continue_url, framebreak=True)
 
         return get_template("pretix_sumup_checkout/pending.html").render(
             {
                 "payment": payment,
                 "continue_url": continue_url,
-                "is_expired": not is_valid,
+                "is_expired": not is_valid and info.get("status") != "FAILED",
             }
         )
 

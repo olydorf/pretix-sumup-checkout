@@ -106,6 +106,7 @@ def _build_widget_csp(nonce: str, *, enable_google_pay: bool) -> dict[str, list[
     return csps
 
 
+@method_decorator(xframe_options_exempt, name="dispatch")
 class PayView(View):
     def get(
         self, request: HttpRequest, order: str, payment: str, hash: str, **kwargs

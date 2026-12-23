@@ -42,6 +42,7 @@ class TestPayView:
         body = resp.content.decode("utf-8")
         assert 'id="sumup-config"' in body
         assert "chk-123" in body
+        assert "X-Frame-Options" not in resp.headers
 
         csp = resp.headers.get("Content-Security-Policy", "")
         assert "https://*.sumup.com" in csp

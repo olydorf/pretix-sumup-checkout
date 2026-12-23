@@ -8,10 +8,36 @@
   var statusEl = document.getElementById("sumup-status");
   var errorEl = document.getElementById("sumup-error");
   var fallbackEl = document.getElementById("sumup-fallback");
+  var hostedEl = document.getElementById("sumup-hosted");
+  var framed = window.self !== window.top;
   var mounted = false;
 
   function show(el, visible) {
     if (el) el.hidden = !visible;
+  }
+
+  function followSecureFrame(event) {
+    try {
+      var inner = event.target.contentWindow.location;
+      if (inner.host === window.location.host) window.location.assign(cfg.returnUrl);
+    } catch (_err) {
+      // Cross-origin: the bank's page is still open.
+    }
+  }
+
+  function checkOnReturn() {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) window.location.assign(cfg.returnUrl);
+    });
+  }
+
+  if (framed) {
+    // A framed 3DS page ends on the order page without an onResponse event.
+    document.getElementById("sumup-card").addEventListener("load", followSecureFrame, true);
+    if (hostedEl) {
+      hostedEl.target = "_blank";
+      hostedEl.addEventListener("click", checkOnReturn);
+    }
   }
 
   function mountWidget() {
@@ -24,10 +50,20 @@
         email: cfg.email,
         nonce: cfg.nonce,
         googlePay: cfg.googlePay || undefined,
+        // PayPal refuses to load in a frame, Apple Pay in one is untested.
+        onPaymentMethodsLoad: framed
+          ? function () {
+              return cfg.googlePay ? ["card", "google_pay"] : ["card"];
+            }
+          : undefined,
+        // Undocumented: frames the 3DS page although the checkout has a redirect_url.
+        scaExperienceMode: framed ? "iframe" : undefined,
         onResponse: function (type, body) {
           if (type === "sent" || type === "auth-screen") {
             show(statusEl, true);
             show(errorEl, false);
+            // Keeps the way out visible above the bank's page, which may refuse to load in a frame.
+            if (type === "auth-screen" && framed && fallbackEl) statusEl.after(fallbackEl);
           } else if (type === "success") {
             if (body && body.status === "PENDING") {
               show(statusEl, true);
@@ -41,7 +77,7 @@
         },
       });
       mounted = true;
-      show(fallbackEl, false);
+      show(fallbackEl, framed);
     } catch (_err) {
       if (cfg.hostedUrl) show(fallbackEl, true);
     }

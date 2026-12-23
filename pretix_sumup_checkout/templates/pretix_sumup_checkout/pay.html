@@ -36,13 +36,17 @@
         </p>
     </div>
 
+    {# SumUpCard's inline "width: auto" crops the framed 3DS page to 300px. #}
+    <style nonce="{{ csp_nonce }}">
+        #sumup-card [data-testid="challenge-screen--iframe"] { width: 100% !important; max-width: 600px; }
+    </style>
     <div id="sumup-card"></div>
 
     {% if hosted_url %}
-        <div id="sumup-fallback" class="alert alert-warning" hidden>
-            <p>{% trans "Having trouble loading the payment form?" %}</p>
+        <div id="sumup-fallback" class="alert alert-info" hidden>
+            <p>{% trans "Page not loading, or looking for another payment method?" %}</p>
             <p>
-                <a href="{{ hosted_url }}" class="btn btn-primary" rel="noopener">
+                <a href="{{ hosted_url }}" id="sumup-hosted" class="btn btn-default" rel="noopener">
                     {% trans "Pay on SumUp's page" %}
                 </a>
             </p>

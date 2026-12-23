@@ -2,6 +2,12 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
+## Unreleased
+
+- Card payments incl. 3D Secure stay inside the pretix embed widget.
+- New setting to preselect SumUp among several payment methods.
+- Fix the payment method name showing as raw JSON, and "Continue payment" being offered for failed payments. The default name is now "Card payment with SumUp".
+
 ## 0.1.0 — 2026-12-21
 
 - Initial release.

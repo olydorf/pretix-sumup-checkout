@@ -12,7 +12,7 @@ SumUp online payments for [pretix](https://pretix.eu/) using SumUp's embedded **
 - Full and partial refunds from pretix with crash/timeout recovery (`TRANSIT` state) plus a manual **Sync with SumUp** button for refunds issued in the SumUp dashboard.
 - Automatic sandbox credentials for pretix test-mode orders, with live-vs-sandbox key validation on save.
 - Optional server-level credential configuration via `pretix.cfg` / environment variables so unscoped SumUp API keys stay out of the pretix database.
-- Full pretix embed widget support (frame-breaking redirect on `iframe_session`), GDPR payment shredding, and accounting matching IDs.
+- Card payments incl. 3D Secure stay inside the pretix embed widget (see [Embedded shops](#embedded-shops)), GDPR payment shredding, and accounting matching IDs.
 - English, German (formal `de`), and German (informal `de_Informal`).
 
 ## Requirements
@@ -80,6 +80,12 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 2. Paste your 12–18 character Google Pay Merchant ID into the event's **Google Pay Merchant ID** setting.
 
 > **CSP trade-off:** Enabling Google Pay adds `https://pay.google.com`, `https://*.gstatic.com`, and `'unsafe-inline'` to `script-src`/`style-src` on the payment page (pretix drops nonces from directives containing `'unsafe-inline'`). Leave the field blank to keep strict nonced `script-src`.
+
+### Embedded shops
+
+In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay, and so does Google Pay if it's configured. For other payment methods, customers can open SumUp's page in a new tab. Hosted Checkout mode always leaves the overlay.
+
+Framed 3D Secure relies on the undocumented `SumUpCard` option `scaExperienceMode: "iframe"`. Test a 3D Secure payment in the overlay before each release. If it breaks, switch **Checkout mode** to Hosted Checkout.
 
 ### Hosted Checkout mode
 
