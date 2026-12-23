@@ -4,12 +4,9 @@ All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
 ## Unreleased
 
-- Card payments incl. 3D Secure now stay inside the pretix embed widget instead of opening a new tab. Other methods open SumUp's page in a new tab, and the overlay updates once the payment is settled.
-- The order page no longer offers "Continue payment" for a payment that failed.
-- The payment step of the checkout is skipped when SumUp is the only payment method the customer could choose.
-- The payment method name is shown in the customer's language, or as the default if left blank, instead of as raw JSON.
-- SumUp's PayPal option is hidden when the event offers PayPal through another payment provider, and the default payment method name no longer mentions PayPal.
-- New setting to preselect SumUp when customers can choose between several payment methods.
+- Card payments incl. 3D Secure stay inside the pretix embed widget.
+- New setting to preselect SumUp among several payment methods.
+- Fix the payment method name showing as raw JSON, and "Continue payment" being offered for failed payments. The default name is now "Card payment with SumUp".
 
 ## 0.1.0 — 2026-12-21
 

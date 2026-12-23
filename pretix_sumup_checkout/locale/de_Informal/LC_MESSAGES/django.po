@@ -10,14 +10,11 @@ msgstr ""
 msgid "SumUp Checkout"
 msgstr "SumUp Checkout"
 
-msgid "Card, Apple Pay, Google Pay"
-msgstr "Karte, Apple Pay, Google Pay"
+msgid "Card payment with SumUp"
+msgstr "Kartenzahlung mit SumUp"
 
 msgid "Preselect this payment method"
 msgstr "Diese Zahlungsmethode vorauswählen"
-
-msgid "By default, pretix preselects nothing if customers can choose between several payment methods."
-msgstr "Standardmäßig wählt pretix nichts vor, wenn Kunden zwischen mehreren Zahlungsmethoden wählen können."
 
 msgid "SumUp sandbox mode is active for test orders. No real charges will be made."
 msgstr "Der SumUp-Sandbox-Modus ist für Testbestellungen aktiv. Es erfolgen keine echten Abbuchungen."
@@ -49,23 +46,11 @@ msgstr "Die Zahlung konnte nicht abgeschlossen werden. Du kannst den Status prü
 msgid "Check payment status"
 msgstr "Zahlungsstatus prüfen"
 
-msgid "Having trouble loading the payment form?"
-msgstr "Probleme beim Laden des Zahlungsformulars?"
+msgid "Trouble with the payment form, or looking for another payment method?"
+msgstr "Probleme mit dem Zahlungsformular oder lieber eine andere Zahlungsart?"
 
 msgid "Pay on SumUp's page"
 msgstr "Auf der SumUp-Seite bezahlen"
-
-msgid "Other payment methods"
-msgstr "Andere Zahlungsarten"
-
-msgid "Opens in a new tab."
-msgstr "Öffnet sich in einem neuen Tab."
-
-msgid "Please finish your payment in the other tab. This page updates by itself."
-msgstr "Bitte schließ deine Zahlung im anderen Tab ab. Diese Seite aktualisiert sich von selbst."
-
-msgid "Pay by card here instead"
-msgstr "Stattdessen hier mit Karte bezahlen"
 
 msgid "Back to order"
 msgstr "Zurück zur Bestellung"

@@ -60,16 +60,6 @@ When set at the server level, the corresponding event-level input fields are hid
 
 Leave `pretix.cfg` unconfigured and paste your SumUp API key (`sup_sk_...`) in **Event → Settings → Payment → SumUp Checkout**. Leave **Merchant code** blank to auto-detect it from the API key.
 
-### Skipped payment step
-
-When SumUp is the only payment method available for a cart, customers go straight from their details to the order review. The payment step stays if there is a real choice: another enabled payment method, redeemable gift cards, or postponed payment on that sales channel. Payment fees and the SumUp notice are shown on the review page either way.
-
-### PayPal through pretix
-
-SumUp charges its own fee on top of PayPal's. To avoid it, enable pretix's PayPal provider: SumUp's PayPal option then disappears from the Payment Widget. SumUp's hosted page still lists PayPal, because the plugin can't filter that page.
-
-pretix sorts payment methods by name. **Preselect this payment method** selects SumUp unless the customer has already chosen another one.
-
 ### Webhooks
 
 Pretix sends a per-payment webhook URL (`return_url`) automatically whenever your pretix `SITE_URL` starts with `https://`. On plain HTTP local dev setups, webhook registration is skipped and pretix's periodic cron task handles confirmation.
@@ -93,14 +83,9 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 
 ### Embedded shops
 
-When checkout starts from the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website and the event uses Payment Widget mode:
+In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay. Other payment methods don't work in a frame, so customers can open SumUp's page in a new tab instead. Hosted Checkout mode always leaves the overlay.
 
-- Card payments, including 3D Secure, stay in the widget's overlay. The methods below require a `redirect_url` on the checkout, and `SumUpCard` then normally leaves the page for 3D Secure. The undocumented `SumUpCard` option `scaExperienceMode: "iframe"` keeps the bank's page framed. It ends on the return URL inside that frame without telling `SumUpCard`, so the overlay polls the payment status from then on. Check a 3D Secure payment in the overlay before each release, because SumUp can change the option without notice.
-- PayPal, Apple Pay and Google Pay open SumUp's hosted page in a new tab. PayPal refuses to be framed, so `SumUpCard`'s own PayPal option can't work in the overlay.
-- All routes share one checkout, and the overlay polls until the payment is settled. SumUp refuses to deactivate a checkout while a PayPal attempt is open, so such a payment can't be canceled in pretix until SumUp has settled the attempt.
-- The button names the methods found when the payment settings were last saved.
-
-Hosted Checkout mode always continues in a new tab.
+Framed 3D Secure relies on the undocumented `SumUpCard` option `scaExperienceMode: "iframe"`. Test a 3D Secure payment in the overlay before each release.
 
 ### Hosted Checkout mode
 

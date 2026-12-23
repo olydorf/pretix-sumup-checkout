@@ -5,11 +5,10 @@ from __future__ import annotations
 import json
 import logging
 import secrets
-from datetime import timedelta
 from typing import Any
 
 from django.contrib import messages
-from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.dateparse import parse_datetime
@@ -18,7 +17,6 @@ from django.utils.timezone import now
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views import View
-from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -30,11 +28,9 @@ from pretix.multidomain.urlreverse import eventreverse
 
 from .client import SumUpError
 from .provider import SECRET_TAG, SumUpCheckout
-from .sync import OPEN_PAYMENT_STATES, reconcile_transit_refund, sync_external_refunds, sync_payment
+from .sync import reconcile_transit_refund, sync_external_refunds, sync_payment
 
 logger = logging.getLogger(__name__)
-
-STATUS_SYNC_INTERVAL = timedelta(seconds=4)
 
 SUMUP_LOCALE_MAP = {
     "de": "de-DE",
@@ -159,12 +155,11 @@ class PayView(View):
             request, _build_widget_csp(nonce, enable_google_pay=bool(gpay_id))
         )
 
-        url_kwargs = {"order": order_obj.code, "payment": payment_obj.pk, "hash": hash}
         return_url = eventreverse(
-            request.event, "plugins:pretix_sumup_checkout:return", kwargs=url_kwargs
+            request.event,
+            "plugins:pretix_sumup_checkout:return",
+            kwargs={"order": order_obj.code, "payment": payment_obj.pk, "hash": hash},
         )
-        embedded = bool(info.get("embedded"))
-        external_methods = provider.external_methods(sandbox=order_obj.testmode)
         sumup_config: dict[str, Any] = {
             "checkoutId": info.get("checkout_id", ""),
             "locale": _sumup_locale(),
@@ -172,11 +167,6 @@ class PayView(View):
             "nonce": nonce,
             "returnUrl": return_url,
             "hostedUrl": info.get("hosted_checkout_url") or "",
-            "statusUrl": eventreverse(
-                request.event, "plugins:pretix_sumup_checkout:status", kwargs=url_kwargs
-            ),
-            "embedded": embedded,
-            "hidePaypal": provider.has_other_paypal(),
         }
         if gpay_id:
             sumup_config["googlePay"] = {
@@ -195,8 +185,6 @@ class PayView(View):
                 "order_url": _order_url(request, order_obj),
                 "return_url": return_url,
                 "hosted_url": info.get("hosted_checkout_url") or "",
-                "embedded": embedded,
-                "external_methods": list(external_methods.values()),
                 "sumup_config": sumup_config,
                 "csp_nonce": nonce,
             },
@@ -224,31 +212,6 @@ class ReturnView(View):
 
         order_obj.refresh_from_db()
         return redirect(_order_url(request, order_obj, paid=order_obj.status == Order.STATUS_PAID))
-
-
-@method_decorator(never_cache, name="dispatch")
-class StatusView(View):
-    """Polled by the pay page during a framed 3DS challenge or a payment in another tab."""
-
-    def get(
-        self, request: HttpRequest, order: str, payment: str, hash: str, **kwargs
-    ) -> HttpResponse:
-        _order, payment_obj = _get_verified_payment(request, order, int(payment), hash)
-        info = payment_obj.info_data or {}
-
-        last_sync = parse_datetime(info.get("last_sync") or "")
-        if payment_obj.state in OPEN_PAYMENT_STATES and (
-            last_sync is None or last_sync <= now() - STATUS_SYNC_INTERVAL
-        ):
-            try:
-                sync_payment(payment_obj)
-            except SumUpError as exc:
-                logger.warning("Status sync failed for %s: %s", payment_obj.full_id, exc)
-            payment_obj.refresh_from_db()
-
-        valid_until = parse_datetime(info.get("valid_until") or "")
-        expired = valid_until is not None and valid_until <= now()
-        return JsonResponse({"open": payment_obj.state in OPEN_PAYMENT_STATES and not expired})
 
 
 @csrf_exempt

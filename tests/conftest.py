@@ -36,18 +36,6 @@ def load_fixture_text():
 
 
 @pytest.fixture
-def pretix_paypal(env):
-    """Enable pretix's own PayPal provider next to SumUp."""
-    _, event, _, _ = env
-    event.plugins = "pretix_sumup_checkout,pretix.plugins.paypal2"
-    event.save()
-    event.settings.set("payment_paypal__enabled", True)
-    event.settings.set("payment_paypal_endpoint", "sandbox")
-    event.settings.set("payment_paypal_client_id", "c" * 80)
-    event.settings.set("payment_paypal_secret", "s" * 80)
-
-
-@pytest.fixture
 def env(db):
     """Create a minimal organizer, event, item, and quota inside django_scopes."""
     organizer = Organizer.objects.create(name="Test Org", slug="testorg")
