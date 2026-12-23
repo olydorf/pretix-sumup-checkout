@@ -42,6 +42,7 @@ class TestPayView:
         body = resp.content.decode("utf-8")
         assert 'id="sumup-config"' in body
         assert "chk-123" in body
+        assert "X-Frame-Options" not in resp.headers
 
         csp = resp.headers.get("Content-Security-Policy", "")
         assert "https://*.sumup.com" in csp
@@ -77,7 +78,6 @@ class TestPayView:
         csp = resp.headers.get("Content-Security-Policy", "")
         assert "https://pay.google.com" in csp
         assert "BCR2DN4T12345678" in resp.content.decode("utf-8")
-        assert "X-Frame-Options" not in resp.headers
 
     def test_pay_view_rejects_bad_hmac(self, client, env, make_order_and_payment):
         organizer, event, _, _ = env

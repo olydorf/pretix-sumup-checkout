@@ -19,7 +19,7 @@
   function followSecureFrame(event) {
     try {
       var inner = event.target.contentWindow.location;
-      if (inner.host === window.location.host) window.location.assign(inner.href);
+      if (inner.host === window.location.host) window.location.assign(cfg.returnUrl);
     } catch (_err) {
       // Cross-origin: the bank's page is still open.
     }
@@ -50,10 +50,10 @@
         email: cfg.email,
         nonce: cfg.nonce,
         googlePay: cfg.googlePay || undefined,
-        // PayPal and wallets don't work in a cross-origin frame.
+        // PayPal refuses to load in a frame, Apple Pay in one is untested.
         onPaymentMethodsLoad: framed
           ? function () {
-              return ["card"];
+              return cfg.googlePay ? ["card", "google_pay"] : ["card"];
             }
           : undefined,
         // Undocumented: frames the 3DS page although the checkout has a redirect_url.

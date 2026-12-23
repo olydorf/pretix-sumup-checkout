@@ -65,7 +65,7 @@ msgid "Your previous SumUp payment session has expired. Please start a new payme
 msgstr "Deine vorherige SumUp-Zahlungssitzung ist abgelaufen. Bitte starte unten eine neue Zahlung."
 
 msgid "Your SumUp payment failed. Please try again below or choose another payment method."
-msgstr "Deine SumUp-Zahlung ist fehlgeschlagen. Bitte versuch es unten erneut oder wähle eine andere Zahlungsart."
+msgstr "Deine SumUp-Zahlung ist fehlgeschlagen. Bitte versuche es unten erneut oder wähle eine andere Zahlungsart."
 
 msgid "Your payment is currently being processed by SumUp."
 msgstr "Deine Zahlung wird derzeit von SumUp verarbeitet."

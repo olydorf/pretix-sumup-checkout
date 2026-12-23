@@ -672,7 +672,7 @@ class SumUpCheckout(BasePaymentProvider):
             {
                 "payment": payment,
                 "continue_url": continue_url,
-                "is_expired": not is_valid,
+                "is_expired": not is_valid and info.get("status") != "FAILED",
             }
         )
 

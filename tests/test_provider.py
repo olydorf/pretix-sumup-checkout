@@ -56,6 +56,7 @@ class TestProviderSettings:
             assert "<script" not in provider.payment_form_render(_make_request(event))
             event.settings.set("payment_sumup_checkout_preselect", True)
             assert "preselect.js" in provider.payment_form_render(_make_request(event))
+            assert "<script" not in provider.checkout_confirm_render(_make_request(event))
 
     def test_pretix_cfg_override_hides_db_key(self, env, settings):
         organizer, event, _, _ = env
@@ -264,9 +265,18 @@ class TestProviderAvailabilityAndExecution:
             assert provider.order_change_allowed(live_order) is True
             assert provider.order_change_allowed(test_order) is False
 
+    @pytest.mark.parametrize(
+        ("mode", "iframe_session", "expected"),
+        [
+            ("widget", False, "/sumup/pay/"),
+            ("widget", True, "/sumup/pay/"),
+            ("hosted", False, "https://checkout.sumup.com/pay/c-fff69ac9"),
+            ("hosted", True, "framebreak=true"),
+        ],
+    )
     @responses.activate
     def test_execute_payment_only_hosted_mode_leaves_iframe(
-        self, env, make_order_and_payment, load_fixture_text
+        self, env, make_order_and_payment, load_fixture_text, mode, iframe_session, expected
     ):
         organizer, event, _, _ = env
         _, payment = make_order_and_payment(state=OrderPayment.PAYMENT_STATE_CREATED)
@@ -278,44 +288,16 @@ class TestProviderAvailabilityAndExecution:
         )
 
         with scope(organizer=organizer):
-            provider = SumUpCheckout(event)
-            url = provider.execute_payment(_make_request(event, iframe_session=False), payment)
+            event.settings.set("payment_sumup_checkout_mode", mode)
+            request = _make_request(event, iframe_session=iframe_session)
+            assert expected in SumUpCheckout(event).execute_payment(request, payment)
             payment.refresh_from_db()
 
-            assert "/sumup/pay/" in url
-            assert payment.state == OrderPayment.PAYMENT_STATE_PENDING
-            assert payment.info_data["checkout_id"] == "fff69ac9-fbdb-411d-a089-04b4a5aba784"
-            sent = json.loads(responses.calls[0].request.body)
-            assert sent["hosted_checkout"] == {"enabled": True}
-            assert "redirect_url" in sent
-
-            responses.post(
-                f"{BASE_URL}/v0.1/checkouts",
-                body=load_fixture_text("checkout_created_pending"),
-                status=201,
-                content_type="application/json",
-            )
-            framed = _make_request(event, iframe_session=True)
-            assert "/sumup/pay/" in provider.execute_payment(framed, payment)
-            event.settings.set("payment_sumup_checkout_mode", "hosted")
-            assert "framebreak=true" in provider.execute_payment(framed, payment)
-
-    @responses.activate
-    def test_execute_payment_hosted_mode(self, env, make_order_and_payment, load_fixture_text):
-        organizer, event, _, _ = env
-        _, payment = make_order_and_payment(state=OrderPayment.PAYMENT_STATE_CREATED)
-        responses.post(
-            f"{BASE_URL}/v0.1/checkouts",
-            body=load_fixture_text("checkout_created_pending"),
-            status=201,
-            content_type="application/json",
-        )
-
-        with scope(organizer=organizer):
-            event.settings.set("payment_sumup_checkout_mode", "hosted")
-            provider = SumUpCheckout(event)
-            url = provider.execute_payment(_make_request(event), payment)
-            assert url == "https://checkout.sumup.com/pay/c-fff69ac9-fbdb-411d-a089-04b4a5aba784"
+        assert payment.state == OrderPayment.PAYMENT_STATE_PENDING
+        assert payment.info_data["checkout_id"] == "fff69ac9-fbdb-411d-a089-04b4a5aba784"
+        sent = json.loads(responses.calls[0].request.body)
+        assert sent["hosted_checkout"] == {"enabled": True}
+        assert "redirect_url" in sent
 
     @responses.activate
     def test_execute_payment_409_duplicate_reuses_pending(
@@ -386,6 +368,21 @@ class TestProviderAvailabilityAndExecution:
             )
             assert expected in html
             assert ("Continue payment" in html) is (state == OrderPayment.PAYMENT_STATE_PENDING)
+
+    @pytest.mark.parametrize(
+        ("status", "expected"), [("FAILED", "payment failed"), ("EXPIRED", "session has expired")]
+    )
+    def test_payment_pending_render_after_expiry(
+        self, env, make_order_and_payment, status, expected
+    ):
+        organizer, event, _, _ = env
+        _, payment = make_order_and_payment(
+            state=OrderPayment.PAYMENT_STATE_FAILED,
+            info={"status": status, "valid_until": (now() - timedelta(minutes=5)).isoformat()},
+        )
+        with scope(organizer=organizer):
+            html = SumUpCheckout(event).payment_pending_render(_make_request(event), payment)
+            assert expected in html
 
 
 class TestProviderCancelRefundAndHygiene:

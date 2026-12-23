@@ -83,9 +83,9 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 
 ### Embedded shops
 
-In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay. Other payment methods don't work in a frame, so customers can open SumUp's page in a new tab instead. Hosted Checkout mode always leaves the overlay.
+In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay, and so does Google Pay if it's configured. For other payment methods, customers can open SumUp's page in a new tab. Hosted Checkout mode always leaves the overlay.
 
-Framed 3D Secure relies on the undocumented `SumUpCard` option `scaExperienceMode: "iframe"`. Test a 3D Secure payment in the overlay before each release.
+Framed 3D Secure relies on the undocumented `SumUpCard` option `scaExperienceMode: "iframe"`. Test a 3D Secure payment in the overlay before each release. If it breaks, switch **Checkout mode** to Hosted Checkout.
 
 ### Hosted Checkout mode
 
