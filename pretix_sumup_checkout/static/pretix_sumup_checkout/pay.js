@@ -62,6 +62,8 @@
           if (type === "sent" || type === "auth-screen") {
             show(statusEl, true);
             show(errorEl, false);
+            // Keeps the way out visible above the bank's page, which may refuse to load in a frame.
+            if (type === "auth-screen" && framed && fallbackEl) statusEl.after(fallbackEl);
           } else if (type === "success") {
             if (body && body.status === "PENDING") {
               show(statusEl, true);

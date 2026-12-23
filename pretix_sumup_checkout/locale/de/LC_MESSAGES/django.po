@@ -46,8 +46,8 @@ msgstr "Die Zahlung konnte nicht abgeschlossen werden. Sie können den Status pr
 msgid "Check payment status"
 msgstr "Zahlungsstatus prüfen"
 
-msgid "Trouble with the payment form, or looking for another payment method?"
-msgstr "Probleme mit dem Zahlungsformular oder lieber eine andere Zahlungsart?"
+msgid "Page not loading, or looking for another payment method?"
+msgstr "Seite lädt nicht oder andere Zahlungsart gewünscht?"
 
 msgid "Pay on SumUp's page"
 msgstr "Auf der SumUp-Seite bezahlen"
