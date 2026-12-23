@@ -2006,7 +2006,7 @@ wheels = [
 
 [[package]]
 name = "pretix"
-version = "2026.10.1"
+version = "2026.10.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arabic-reshaper" },
@@ -2084,9 +2084,9 @@ dependencies = [
     { name = "webauthn" },
     { name = "zeep" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2a/83/97f6b29de6b804116498df6928bd1194dfa05152057b55fe8b559aec913c/pretix-2026.10.1.tar.gz", hash = "sha256:b603fecbe0e0fc05b2d5b7aee5b55ae30a6f4f139b3cc16b036e583df2d04f8a", size = 19467243, upload-time = "2026-12-10T14:07:41.431Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a0/6c/5aef07e8ed3f778af82033983f04d463c205dd6aa53b061f7637b9003f9b/pretix-2026.10.2.tar.gz", hash = "sha256:c390b3e982e5db7c7c10f28dac808c04033c55b233e6552af667a0af6cea0e60", size = 19468266, upload-time = "2026-12-18T15:42:12.698Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/3c/fab53dcefc2b74766ea6e7ecb40598ae6f08300464e5a0534ce05fed5a6d/pretix-2026.10.1-py3-none-any.whl", hash = "sha256:10473aaf7f5b96cdb7839e366769a50dac41ea1d54794d7dcab1b2a8585e8518", size = 39827636, upload-time = "2026-12-10T14:07:37.097Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/a3/b77053e6c2183509d2c782037659050cd6071bee9f85b483528d38ebee59/pretix-2026.10.2-py3-none-any.whl", hash = "sha256:67f232ce3f6b6b106c426e2f9debb5893decbf0820b855b3e2c158a422c63d5c", size = 39829226, upload-time = "2026-12-18T15:42:06.696Z" },
 ]
 
 [[package]]
