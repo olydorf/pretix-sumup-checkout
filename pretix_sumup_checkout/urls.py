@@ -17,6 +17,12 @@ event_patterns = [
         require_live=False,
     ),
     event_url(
+        r"^sumup/status/(?P<order>[^/]+)/(?P<payment>[0-9]+)/(?P<hash>[A-Za-z0-9]+)/$",
+        views.StatusView.as_view(),
+        name="status",
+        require_live=False,
+    ),
+    event_url(
         r"^sumup/webhook/(?P<payment>[0-9]+)/$",
         views.webhook,
         name="webhook",

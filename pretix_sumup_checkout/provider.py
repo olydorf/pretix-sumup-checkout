@@ -15,16 +15,21 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import transaction
 from django.http import HttpRequest
 from django.template.loader import get_template
+from django.templatetags.static import static
 from django.utils.dateparse import parse_datetime
+from django.utils.html import format_html
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 from i18nfield.forms import I18nFormField, I18nTextInput
+from i18nfield.strings import LazyI18nString
 from pretix.base.forms import SECRET_REDACTED, SecretKeySettingsField
-from pretix.base.models import Order, OrderPayment, OrderRefund
+from pretix.base.models import Order, OrderPayment, OrderRefund, TaxRule
 from pretix.base.payment import BasePaymentProvider, PaymentException
+from pretix.base.services.cart import get_fees
 from pretix.base.views.redirect import safelink
 from pretix.helpers.database import OF_SELF
 from pretix.multidomain.urlreverse import eventreverse, eventreverse_absolute
+from pretix.presale.views import get_cart, get_cart_invoice_address
 
 from .client import (
     SUPPORTED_CURRENCIES,
@@ -40,6 +45,7 @@ logger = logging.getLogger(__name__)
 CHECKOUT_VALIDITY = timedelta(minutes=30)
 SECRET_TAG = "plugins:pretix_sumup_checkout:payment"
 CONFIG_SECTION = "sumup_checkout"
+EXTERNAL_METHODS = {"paypal": "PayPal", "apple_pay": "Apple Pay", "google_pay": "Google Pay"}
 
 SHRED_KEEP_KEYS = (
     "checkout_id",
@@ -90,7 +96,10 @@ class SumUpCheckout(BasePaymentProvider):
 
     @property
     def public_name(self):
-        return self.settings.get("public_name") or _("Card, Apple Pay, Google Pay, PayPal")
+        return str(
+            self.settings.get("public_name", as_type=LazyI18nString)
+            or _("Card, Apple Pay, Google Pay")
+        )
 
     @property
     def test_mode_message(self):
@@ -244,6 +253,17 @@ class SumUpCheckout(BasePaymentProvider):
                         widget=I18nTextInput,
                         help_text=_(
                             "Label shown to customers during checkout. Leave blank for default."
+                        ),
+                    ),
+                ),
+                (
+                    "preselect",
+                    forms.BooleanField(
+                        label=_("Preselect this payment method"),
+                        required=False,
+                        help_text=_(
+                            "By default, pretix preselects nothing if customers can choose between "
+                            "several payment methods."
                         ),
                     ),
                 ),
@@ -470,6 +490,33 @@ class SumUpCheckout(BasePaymentProvider):
             and self.has_credentials(sandbox=self.event.testmode)
         )
 
+    def is_implicit(self, request: HttpRequest) -> bool:
+        """Skip the payment step when SumUp is the customer's only choice."""
+        sales_channel = getattr(request, "sales_channel", None)
+        if sales_channel is None:
+            # Not a shop request: the control payment settings hide implicit providers.
+            return False
+        if sales_channel.identifier in self.event.settings.payment_choice_postpone_allowed_channels:
+            return False
+
+        cart = get_cart(request)
+        try:
+            fees = get_fees(
+                event=self.event,
+                request=request,
+                invoice_address=get_cart_invoice_address(request),
+                payments=None,
+                positions=cart,
+            )
+        except TaxRule.SaleNotAllowed:
+            fees = []
+        total = sum((p.price for p in cart), Decimal("0")) + sum(f.value for f in fees)
+        return not any(
+            provider.is_enabled and provider.is_allowed(request, total=total)
+            for provider in self.event.get_payment_providers(cached=True).values()
+            if provider.identifier != self.identifier
+        )
+
     def order_change_allowed(self, order: Order, request: HttpRequest | None = None) -> bool:
         return (
             super().order_change_allowed(order, request=request)
@@ -481,10 +528,17 @@ class SumUpCheckout(BasePaymentProvider):
         return True
 
     def payment_form_render(self, request: HttpRequest, **kwargs) -> str:
-        return str(_("You will complete your payment via SumUp on the next step."))
+        notice = self.checkout_confirm_render(request)
+        if not self.settings.get("preselect", as_type=bool):
+            return notice
+        return format_html(
+            '{}<script src="{}" defer></script>',
+            notice,
+            static("pretix_sumup_checkout/preselect.js"),
+        )
 
     def checkout_confirm_render(self, request: HttpRequest, **kwargs) -> str:
-        return self.payment_form_render(request, **kwargs)
+        return str(_("You will complete your payment via SumUp on the next step."))
 
     # ── Checkout creation & execution ──
 
@@ -520,6 +574,25 @@ class SumUpCheckout(BasePaymentProvider):
             kwargs={"order": payment.order.code, "payment": payment.pk, "hash": secret},
         )
 
+    @staticmethod
+    def _is_iframe_session(request: HttpRequest | None) -> bool:
+        return bool(request and request.session.get("iframe_session", False))
+
+    def external_methods(self, *, sandbox: bool) -> dict[str, str]:
+        """Enabled methods that can't be paid inside a frame, as ``{method: name}``."""
+        key = "sandbox_cached_methods" if sandbox else "cached_methods"
+        enabled = set((self.settings.get(key) or "").split(","))
+        if self.has_other_paypal():
+            enabled.discard("paypal")
+        return {method: name for method, name in EXTERNAL_METHODS.items() if method in enabled}
+
+    def has_other_paypal(self) -> bool:
+        """Whether the event already offers PayPal through another payment provider."""
+        return any(
+            "paypal" in identifier and provider.is_enabled
+            for identifier, provider in self.event.get_payment_providers(cached=True).items()
+        )
+
     def _fail_creation(self, payment: OrderPayment, log_msg: str) -> None:
         payment.fail(send_mail=False, log_data={"message": log_msg})
         payment.order.log_action(
@@ -535,6 +608,8 @@ class SumUpCheckout(BasePaymentProvider):
         redirect_url, webhook_url = self._checkout_urls(payment)
         valid_until = (now() + CHECKOUT_VALIDITY).strftime("%Y-%m-%dT%H:%M:%SZ")
         description = f"{self.event.name} – {payment.order.code}"[:128]
+        mode = self.settings.get("mode") or "widget"
+        embedded = mode == "widget" and self._is_iframe_session(request)
 
         payload: dict[str, Any] = {
             "checkout_reference": reference,
@@ -571,7 +646,6 @@ class SumUpCheckout(BasePaymentProvider):
                         _("We could not start the payment with SumUp. Please try again.")
                     ) from exc
 
-        mode = self.settings.get("mode") or "widget"
         checkout_id = checkout.get("id")
         if not checkout_id:
             self._fail_creation(payment, "SumUp did not return a checkout ID.")
@@ -583,6 +657,7 @@ class SumUpCheckout(BasePaymentProvider):
             "checkout_id": checkout_id,
             "reference": reference,
             "mode": mode,
+            "embedded": embedded,
             "sandbox": sandbox,
             "valid_until": checkout.get("valid_until") or valid_until,
             "hosted_checkout_url": hosted_url,
@@ -603,7 +678,7 @@ class SumUpCheckout(BasePaymentProvider):
         else:
             target_url = self._pay_view_url(payment)
 
-        if request and request.session.get("iframe_session", False):
+        if self._is_iframe_session(request) and not embedded:
             return safelink(target_url, framebreak=True)
         return target_url
 
@@ -643,13 +718,18 @@ class SumUpCheckout(BasePaymentProvider):
         is_valid = valid_dt is None or valid_dt > now()
         mode = info.get("mode") or self.settings.get("mode") or "widget"
 
+        is_failed = payment.state == OrderPayment.PAYMENT_STATE_FAILED
         continue_url = None
-        if is_valid and info.get("checkout_id"):
+        if is_valid and not is_failed and info.get("checkout_id"):
             if mode == "hosted":
                 continue_url = info.get("hosted_checkout_url") or None
             else:
                 continue_url = self._pay_view_url(payment)
-            if continue_url and request and request.session.get("iframe_session", False):
+            if (
+                continue_url
+                and self._is_iframe_session(request)
+                and not (mode == "widget" and info.get("embedded"))
+            ):
                 continue_url = safelink(continue_url, framebreak=True)
 
         return get_template("pretix_sumup_checkout/pending.html").render(
@@ -657,6 +737,7 @@ class SumUpCheckout(BasePaymentProvider):
                 "payment": payment,
                 "continue_url": continue_url,
                 "is_expired": not is_valid,
+                "is_failed": is_failed,
             }
         )
 

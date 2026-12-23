@@ -36,9 +36,41 @@
         </p>
     </div>
 
-    <div id="sumup-card"></div>
+    {# SumUpCard's inline "width: auto" crops the bank's 3DS frame to the browser default of 300px. #}
+    <style nonce="{{ csp_nonce }}">
+        #sumup-card [data-testid="challenge-screen--iframe"] { width: 100% !important; max-width: 600px; }
+    </style>
+    <div id="sumup-methods">
+        {% if embedded and hosted_url %}
+            <p id="sumup-external-row">
+                <a href="{{ hosted_url }}" id="sumup-external" class="btn btn-default"
+                    target="_blank" rel="noopener">
+                    <span class="fa fa-external-link" aria-hidden="true"></span>
+                    {% if external_methods %}
+                        {{ external_methods|join:" / " }}
+                    {% else %}
+                        {% trans "Other payment methods" %}
+                    {% endif %}
+                </a>
+                <span class="text-muted">{% trans "Opens in a new tab." %}</span>
+            </p>
+        {% endif %}
+        <div id="sumup-card"></div>
+    </div>
 
-    {% if hosted_url %}
+    {% if embedded and hosted_url %}
+        <div id="sumup-waiting" class="alert alert-info" role="status" hidden>
+            <p>
+                <span class="fa fa-spinner fa-spin" aria-hidden="true"></span>
+                {% trans "Please finish your payment in the other tab. This page updates by itself." %}
+            </p>
+            <p>
+                <button type="button" id="sumup-back" class="btn btn-default">
+                    {% trans "Pay by card here instead" %}
+                </button>
+            </p>
+        </div>
+    {% elif hosted_url %}
         <div id="sumup-fallback" class="alert alert-warning" hidden>
             <p>{% trans "Having trouble loading the payment form?" %}</p>
             <p>
