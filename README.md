@@ -81,6 +81,12 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 
 > **CSP trade-off:** Enabling Google Pay adds `https://pay.google.com`, `https://*.gstatic.com`, and `'unsafe-inline'` to `script-src`/`style-src` on the payment page (pretix drops nonces from directives containing `'unsafe-inline'`). Leave the field blank to keep strict nonced `script-src`.
 
+### Choosing payment methods
+
+**Payment methods in the Payment Widget** limits what the widget offers, for example to leave out PayPal if pretix's own PayPal provider is enabled. If nothing is selected, it offers everything available in your SumUp account. If none of the selected methods is available, SumUp shows the card form.
+
+SumUp's own page (Hosted Checkout, and the button in the overlay) ignores this setting. To remove PayPal there too, disconnect it in your SumUp account.
+
 ### Embedded shops
 
 In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay, and so does Google Pay if it's configured. For other payment methods, customers can open SumUp's page in a new tab. Hosted Checkout mode always leaves the overlay.

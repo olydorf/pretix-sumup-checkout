@@ -55,6 +55,40 @@ class TestPayView:
         assert match.group(1) in body
         assert "'unsafe-inline'" not in script_src
 
+    def test_pay_view_limits_payment_methods(self, client, env, make_order_and_payment):
+        organizer, event, _, _ = env
+        order, payment = make_order_and_payment(
+            state=OrderPayment.PAYMENT_STATE_PENDING,
+            info={
+                "checkout_id": "chk-123",
+                "valid_until": (now() + timedelta(minutes=20)).isoformat(),
+            },
+        )
+        with scope(organizer=organizer):
+            url = eventreverse(
+                event,
+                "plugins:pretix_sumup_checkout:pay",
+                kwargs={
+                    "order": order.code,
+                    "payment": payment.pk,
+                    "hash": order.tagged_secret(SECRET_TAG),
+                },
+            )
+
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_google_pay_merchant_id", "BCR2DN4T12345678")
+        body = client.get(url).content.decode("utf-8")
+        assert "paymentMethods" not in body
+        assert "googlePay" in body
+
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_payment_methods", ["card", "apple_pay"])
+        resp = client.get(url)
+        body = resp.content.decode("utf-8")
+        assert '"paymentMethods": ["card", "apple_pay"]' in body
+        assert "googlePay" not in body
+        assert "https://pay.google.com" not in resp.headers.get("Content-Security-Policy", "")
+
     def test_pay_view_google_pay_adds_csp_directives(self, client, env, make_order_and_payment):
         organizer, event, _, _ = env
         order, payment = make_order_and_payment(

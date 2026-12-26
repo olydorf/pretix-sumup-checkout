@@ -13,6 +13,15 @@ msgstr "SumUp Checkout"
 msgid "Card payment with SumUp"
 msgstr "Kartenzahlung mit SumUp"
 
+msgid "Card"
+msgstr "Karte"
+
+msgid "Payment methods in the Payment Widget"
+msgstr "Zahlungsarten im Payment Widget"
+
+msgid "If you don't select any, all methods available in your SumUp account are offered. SumUp's own page ignores this setting."
+msgstr "Wenn du nichts auswählst, werden alle in deinem SumUp-Konto verfügbaren Zahlungsarten angeboten. Die Seite von SumUp ignoriert diese Einstellung."
+
 msgid "Preselect this payment method"
 msgstr "Diese Zahlungsmethode vorauswählen"
 

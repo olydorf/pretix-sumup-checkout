@@ -2,6 +2,10 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
+## Unreleased
+
+- New setting to choose the payment methods in the Payment Widget, for example to leave out PayPal.
+
 ## 0.2.0 — 2026-12-23
 
 - Card payments incl. 3D Secure, and Google Pay if configured, stay inside the pretix embed widget. For other methods, a button opens SumUp's page in a new tab.

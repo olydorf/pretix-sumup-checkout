@@ -58,6 +58,14 @@ class TestProviderSettings:
             assert "preselect.js" in provider.payment_form_render(_make_request(event))
             assert "<script" not in provider.checkout_confirm_render(_make_request(event))
 
+    def test_payment_method_choices_include_other_sumup_methods(self, env):
+        organizer, event, _, _ = env
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_cached_methods", "card,paypal,blik")
+            field = SumUpCheckout(event).settings_form_fields["payment_methods"]
+            ids = [value for value, _label in field.choices]
+            assert ids == ["card", "apple_pay", "google_pay", "paypal", "blik"]
+
     def test_pretix_cfg_override_hides_db_key(self, env, settings):
         organizer, event, _, _ = env
         cfg = configparser.ConfigParser()

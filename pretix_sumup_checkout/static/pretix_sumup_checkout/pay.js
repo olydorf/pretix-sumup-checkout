@@ -40,6 +40,15 @@
     }
   }
 
+  function allowedMethods() {
+    var selected = cfg.paymentMethods;
+    if (!framed) return selected;
+    // PayPal refuses to load in a frame, Apple Pay in one is untested.
+    return (cfg.googlePay ? ["card", "google_pay"] : ["card"]).filter(function (id) {
+      return !selected || selected.indexOf(id) !== -1;
+    });
+  }
+
   function mountWidget() {
     if (mounted || typeof window.SumUpCard === "undefined") return;
     try {
@@ -50,12 +59,7 @@
         email: cfg.email,
         nonce: cfg.nonce,
         googlePay: cfg.googlePay || undefined,
-        // PayPal refuses to load in a frame, Apple Pay in one is untested.
-        onPaymentMethodsLoad: framed
-          ? function () {
-              return cfg.googlePay ? ["card", "google_pay"] : ["card"];
-            }
-          : undefined,
+        onPaymentMethodsLoad: allowedMethods() ? allowedMethods : undefined,
         // Undocumented: frames the 3DS page although the checkout has a redirect_url.
         scaExperienceMode: framed ? "iframe" : undefined,
         onResponse: function (type, body) {
