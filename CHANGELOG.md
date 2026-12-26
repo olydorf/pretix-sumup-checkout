@@ -2,9 +2,9 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
-## Unreleased
+## 0.3.0 — 2026-12-26
 
-- New setting to choose the payment methods in the Payment Widget, for example to leave out PayPal.
+- New setting to choose the payment methods in the Payment Widget, for example to leave out PayPal. Leaving out Google Pay also drops its scripts and CSP exceptions, and the overlay fallback banner stays hidden until needed when all selected methods are already framed.
 
 ## 0.2.0 — 2026-12-23
 
