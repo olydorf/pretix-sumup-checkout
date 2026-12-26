@@ -40,6 +40,19 @@
     }
   }
 
+  // PayPal refuses to load in a frame, Apple Pay in one is untested.
+  var methods = framed
+    ? (cfg.googlePay ? ["card", "google_pay"] : ["card"]).filter(function (id) {
+        return !cfg.paymentMethods || cfg.paymentMethods.indexOf(id) !== -1;
+      })
+    : cfg.paymentMethods;
+  var showFallback =
+    framed &&
+    (!cfg.paymentMethods ||
+      cfg.paymentMethods.some(function (id) {
+        return methods.indexOf(id) === -1;
+      }));
+
   function mountWidget() {
     if (mounted || typeof window.SumUpCard === "undefined") return;
     try {
@@ -50,10 +63,9 @@
         email: cfg.email,
         nonce: cfg.nonce,
         googlePay: cfg.googlePay || undefined,
-        // PayPal refuses to load in a frame, Apple Pay in one is untested.
-        onPaymentMethodsLoad: framed
+        onPaymentMethodsLoad: methods
           ? function () {
-              return cfg.googlePay ? ["card", "google_pay"] : ["card"];
+              return methods;
             }
           : undefined,
         // Undocumented: frames the 3DS page although the checkout has a redirect_url.
@@ -63,7 +75,10 @@
             show(statusEl, true);
             show(errorEl, false);
             // Keeps the way out visible above the bank's page, which may refuse to load in a frame.
-            if (type === "auth-screen" && framed && fallbackEl) statusEl.after(fallbackEl);
+            if (type === "auth-screen" && framed && fallbackEl) {
+              show(fallbackEl, true);
+              statusEl.after(fallbackEl);
+            }
           } else if (type === "success") {
             if (body && body.status === "PENDING") {
               show(statusEl, true);
@@ -77,7 +92,7 @@
         },
       });
       mounted = true;
-      show(fallbackEl, framed);
+      show(fallbackEl, showFallback);
     } catch (_err) {
       if (cfg.hostedUrl) show(fallbackEl, true);
     }

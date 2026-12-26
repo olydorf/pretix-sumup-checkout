@@ -5,6 +5,7 @@ import re
 from datetime import timedelta
 from decimal import Decimal
 
+import pytest
 import responses
 from django.urls import reverse
 from django.utils.timezone import now
@@ -54,6 +55,54 @@ class TestPayView:
         assert match is not None
         assert match.group(1) in body
         assert "'unsafe-inline'" not in script_src
+
+    @pytest.mark.parametrize(
+        ("selected", "expect_gpay"),
+        [
+            (None, True),
+            ([], True),
+            (["card", "apple_pay"], False),
+            (["card", "google_pay"], True),
+        ],
+        ids=["unset", "empty", "without-google-pay", "with-google-pay"],
+    )
+    def test_pay_view_limits_payment_methods(
+        self, client, env, make_order_and_payment, selected, expect_gpay
+    ):
+        organizer, event, _, _ = env
+        order, payment = make_order_and_payment(
+            state=OrderPayment.PAYMENT_STATE_PENDING,
+            info={
+                "checkout_id": "chk-123",
+                "valid_until": (now() + timedelta(minutes=20)).isoformat(),
+            },
+        )
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_google_pay_merchant_id", "BCR2DN4T12345678")
+            if selected is not None:
+                event.settings.set("payment_sumup_checkout_payment_methods", selected)
+            url = eventreverse(
+                event,
+                "plugins:pretix_sumup_checkout:pay",
+                kwargs={
+                    "order": order.code,
+                    "payment": payment.pk,
+                    "hash": order.tagged_secret(SECRET_TAG),
+                },
+            )
+
+        resp = client.get(url)
+        assert resp.status_code == 200
+        match = re.search(
+            r'<script id="sumup-config" type="application/json">(.*?)</script>',
+            resp.content.decode("utf-8"),
+        )
+        assert match is not None
+        config = json.loads(match.group(1))
+        assert config.get("paymentMethods") == (selected or None)
+        assert ("googlePay" in config) is expect_gpay
+        csp = resp.headers.get("Content-Security-Policy", "")
+        assert ("https://pay.google.com" in csp) is expect_gpay
 
     def test_pay_view_google_pay_adds_csp_directives(self, client, env, make_order_and_payment):
         organizer, event, _, _ = env

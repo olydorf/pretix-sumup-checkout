@@ -44,6 +44,13 @@ CHECKOUT_VALIDITY = timedelta(minutes=30)
 SECRET_TAG = "plugins:pretix_sumup_checkout:payment"
 CONFIG_SECTION = "sumup_checkout"
 
+PAYMENT_METHODS = {
+    "card": _("Card"),
+    "apple_pay": "Apple Pay",
+    "google_pay": "Google Pay",
+    "paypal": "PayPal",
+}
+
 SHRED_KEEP_KEYS = (
     "checkout_id",
     "reference",
@@ -253,6 +260,19 @@ class SumUpCheckout(BasePaymentProvider):
                     ),
                 ),
                 (
+                    "payment_methods",
+                    forms.MultipleChoiceField(
+                        label=_("Payment methods in the Payment Widget"),
+                        choices=self._payment_method_choices(),
+                        widget=forms.CheckboxSelectMultiple,
+                        required=False,
+                        help_text=_(
+                            "If you don't select any, all methods available in your SumUp account "
+                            "are offered. SumUp's own page ignores this setting."
+                        ),
+                    ),
+                ),
+                (
                     "preselect",
                     forms.BooleanField(
                         label=_("Preselect this payment method"),
@@ -264,7 +284,16 @@ class SumUpCheckout(BasePaymentProvider):
 
         d = OrderedDict(fields + list(super().settings_form_fields.items()))
         d.move_to_end("_enabled", last=False)
+        d["payment_methods"]._as_type = list
         return d
+
+    def _payment_method_choices(self) -> list[tuple[str, Any]]:
+        choices = dict(PAYMENT_METHODS)
+        for key in ("cached_methods", "sandbox_cached_methods"):
+            for method in (self.settings.get(key) or "").split(","):
+                if method:
+                    choices.setdefault(method, method)
+        return list(choices.items())
 
     def _resolve_form_key(self, data: dict[str, Any], field_name: str, cfg_key: str) -> str:
         from_cfg = _get_server_config(cfg_key)

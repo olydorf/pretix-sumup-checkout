@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import configparser
 import json
+from collections import OrderedDict
 from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -12,6 +13,7 @@ import responses
 from django.contrib.sessions.backends.db import SessionStore
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import QueryDict
 from django.test import RequestFactory
 from django.utils.timezone import now
 from django.utils.translation import override
@@ -20,6 +22,7 @@ from i18nfield.strings import LazyI18nString
 from pretix.base.forms import SECRET_REDACTED
 from pretix.base.models import Order, OrderPayment, OrderRefund
 from pretix.base.payment import PaymentException
+from pretix.control.forms.event import ProviderForm
 
 from pretix_sumup_checkout.client import BASE_URL
 from pretix_sumup_checkout.provider import SumUpCheckout
@@ -57,6 +60,55 @@ class TestProviderSettings:
             event.settings.set("payment_sumup_checkout_preselect", True)
             assert "preselect.js" in provider.payment_form_render(_make_request(event))
             assert "<script" not in provider.checkout_confirm_render(_make_request(event))
+
+    @pytest.mark.parametrize(
+        ("live_cached", "sandbox_cached", "expected"),
+        [
+            ("", "", ["card", "apple_pay", "google_pay", "paypal"]),
+            ("card,paypal,blik", "", ["card", "apple_pay", "google_pay", "paypal", "blik"]),
+            (
+                "card,blik",
+                "blik,ideal",
+                ["card", "apple_pay", "google_pay", "paypal", "blik", "ideal"],
+            ),
+        ],
+        ids=["defaults", "live-extra", "live-and-sandbox-dedup"],
+    )
+    def test_payment_method_choices_include_other_sumup_methods(
+        self, env, live_cached, sandbox_cached, expected
+    ):
+        organizer, event, _, _ = env
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_cached_methods", live_cached)
+            event.settings.set("payment_sumup_checkout_sandbox_cached_methods", sandbox_cached)
+            field = SumUpCheckout(event).settings_form_fields["payment_methods"]
+            assert [value for value, _label in field.choices] == expected
+
+    @pytest.mark.parametrize("selected", [["card", "apple_pay"], []], ids=["subset", "clear"])
+    def test_payment_methods_provider_form_round_trip(self, env, selected):
+        organizer, event, _, _ = env
+        with scope(organizer=organizer):
+            event.settings.set("payment_sumup_checkout_payment_methods", ["card"])
+            provider = SumUpCheckout(event)
+            prefix = provider.settings.get_prefix()
+
+            def build_form(data=None):
+                form = ProviderForm(obj=event, settingspref=prefix, data=data)
+                form.fields = OrderedDict(
+                    (f"{prefix}{k}", v) for k, v in provider.settings_form_fields.items()
+                )
+                form.prepare_fields()
+                return form
+
+            post = QueryDict(mutable=True)
+            post.setlist(f"{prefix}payment_methods", selected)
+            form = build_form(data=post)
+            assert form.is_valid()
+            form.save()
+
+            reloaded = build_form()
+            assert reloaded.initial[f"{prefix}payment_methods"] == selected
+            assert str(reloaded[f"{prefix}payment_methods"]).count("checked") == len(selected)
 
     def test_pretix_cfg_override_hides_db_key(self, env, settings):
         organizer, event, _, _ = env
