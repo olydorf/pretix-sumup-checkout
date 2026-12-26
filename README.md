@@ -85,7 +85,7 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 
 **Payment methods in the Payment Widget** limits what the widget offers, for example to leave out PayPal if pretix's own PayPal provider is enabled. If nothing is selected, it offers everything available in your SumUp account. If none of the selected methods is available, SumUp shows the card form.
 
-SumUp's own page (Hosted Checkout, and the button in the overlay) ignores this setting. To remove PayPal there too, disconnect it in your SumUp account.
+SumUp's own page (Hosted Checkout, and the button in the overlay) ignores this setting. To remove PayPal there too, turn it off in your SumUp account (or ask SumUp support).
 
 ### Embedded shops
 

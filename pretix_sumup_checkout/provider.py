@@ -288,11 +288,12 @@ class SumUpCheckout(BasePaymentProvider):
         return d
 
     def _payment_method_choices(self) -> list[tuple[str, Any]]:
-        cached = ",".join(
-            self.settings.get(k) or "" for k in ("cached_methods", "sandbox_cached_methods")
-        )
-        extra = {m: m for m in cached.split(",") if m and m not in PAYMENT_METHODS}
-        return list({**PAYMENT_METHODS, **extra}.items())
+        choices = dict(PAYMENT_METHODS)
+        for key in ("cached_methods", "sandbox_cached_methods"):
+            for method in (self.settings.get(key) or "").split(","):
+                if method:
+                    choices.setdefault(method, method)
+        return list(choices.items())
 
     def _resolve_form_key(self, data: dict[str, Any], field_name: str, cfg_key: str) -> str:
         from_cfg = _get_server_config(cfg_key)
