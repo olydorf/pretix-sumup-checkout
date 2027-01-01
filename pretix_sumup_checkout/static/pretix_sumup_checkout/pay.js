@@ -40,9 +40,42 @@
     }
   }
 
-  // PayPal refuses to load in a frame, Apple Pay in one is untested.
+  function findApplePayDomain() {
+    var origins = window.location.ancestorOrigins;
+    if (!framed || !origins || !origins.length) return undefined;
+    var topOrigin = origins[origins.length - 1];
+    return cfg.applePayDomains.find(function (domain) {
+      return topOrigin === "https://" + domain;
+    });
+  }
+
+  // Safari only accepts an Apple Pay session for the outermost page's domain. SumUpCard always
+  // requests one for the frame's own domain and has no option to change that.
+  function requestApplePaySessionFor(domain) {
+    var proto = window.XMLHttpRequest.prototype;
+    var open = proto.open;
+    var send = proto.send;
+    var sessionRequests = new WeakSet();
+    proto.open = function (_method, url) {
+      if (/\/apple-pay-session$/.test(url)) sessionRequests.add(this);
+      return open.apply(this, arguments);
+    };
+    proto.send = function (body) {
+      if (!sessionRequests.has(this)) return send.apply(this, arguments);
+      return send.call(this, JSON.stringify(Object.assign(JSON.parse(body), { context: domain })));
+    };
+  }
+
+  var applePayDomain = findApplePayDomain();
+  if (applePayDomain) requestApplePaySessionFor(applePayDomain);
+
+  // PayPal refuses to load in a frame.
+  var framedMethods = ["card"];
+  if (cfg.googlePay) framedMethods.push("google_pay");
+  if (applePayDomain) framedMethods.push("apple_pay");
+
   var methods = framed
-    ? (cfg.googlePay ? ["card", "google_pay"] : ["card"]).filter(function (id) {
+    ? framedMethods.filter(function (id) {
         return !cfg.paymentMethods || cfg.paymentMethods.indexOf(id) !== -1;
       })
     : cfg.paymentMethods;

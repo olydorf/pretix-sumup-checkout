@@ -74,6 +74,11 @@ The Payment Widget page registers a scoped Content-Security-Policy header using 
 2. Copy SumUp's domain association file into pretix global admin settings → **ApplePay MerchantID Domain Association**. Note that pretix serves one global file per installation (so one domain cannot serve both Stripe and SumUp Apple Pay simultaneously).
 3. Verify the domain in SumUp. The widget displays Apple Pay automatically once verified.
 
+To offer Apple Pay in the pretix widget on another website as well:
+
+1. Add that website's domain in SumUp too, host the domain association file on it at `/.well-known/apple-developer-merchantid-domain-association`, and verify it.
+2. Add the domain to **Websites with Apple Pay in the pretix widget** in the event's SumUp Checkout settings.
+
 ### Google Pay
 
 1. Register your domain in the Google Pay & Wallet Console and request SumUp activation.
@@ -89,9 +94,11 @@ SumUp's own page (Hosted Checkout, and the button in the overlay) ignores this s
 
 ### Embedded shops
 
-In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay, and so does Google Pay if it's configured. For other payment methods, customers can open SumUp's page in a new tab. Hosted Checkout mode always leaves the overlay.
+In the [pretix widget](https://docs.pretix.eu/guides/widget/) on another website, card payments incl. 3D Secure stay in the overlay, and so do Google Pay and [Apple Pay](#apple-pay) if they're configured. For other payment methods, customers can open SumUp's page in a new tab. Hosted Checkout mode always leaves the overlay.
 
 Framed 3D Secure relies on the undocumented `SumUpCard` option `scaExperienceMode: "iframe"`. Test a 3D Secure payment in the overlay before each release. If it breaks, switch **Checkout mode** to Hosted Checkout.
+
+Apple Pay in the overlay relies on the format of `SumUpCard`'s own request for an Apple Pay session, which `pay.js` changes. Test it on an Apple device before each release. If it breaks, remove the website from the setting.
 
 ### Hosted Checkout mode
 

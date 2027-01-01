@@ -299,6 +299,29 @@ class TestProviderSettings:
                     }
                 )
 
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("Example.org\r\n www.example.org \n", "example.org\nwww.example.org"),
+            ("", ""),
+            (None, ""),
+        ],
+    )
+    def test_apple_pay_domains_are_normalized(self, env, value, expected):
+        organizer, event, _, _ = env
+        field = "payment_sumup_checkout_apple_pay_domains"
+        with scope(organizer=organizer):
+            data = SumUpCheckout(event).settings_form_clean({field: value})
+        assert data[field] == expected
+
+    @pytest.mark.parametrize("value", ["https://example.org", "example.org/shop", "a.org,b.org"])
+    def test_apple_pay_domains_reject_other_input(self, env, value):
+        organizer, event, _, _ = env
+        field = "payment_sumup_checkout_apple_pay_domains"
+        with scope(organizer=organizer), pytest.raises(ValidationError) as exc:
+            SumUpCheckout(event).settings_form_clean({field: value})
+        assert field in exc.value.message_dict
+
 
 class TestProviderAvailabilityAndExecution:
     def test_order_change_allowed_uses_order_testmode(self, env, make_order_and_payment):

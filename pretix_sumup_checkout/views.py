@@ -170,6 +170,7 @@ class PayView(View):
             "nonce": nonce,
             "returnUrl": return_url,
             "hostedUrl": info.get("hosted_checkout_url") or "",
+            "applePayDomains": (provider.settings.get("apple_pay_domains") or "").split(),
         }
         if methods:
             sumup_config["paymentMethods"] = methods

@@ -104,6 +104,41 @@ class TestPayView:
         csp = resp.headers.get("Content-Security-Policy", "")
         assert ("https://pay.google.com" in csp) is expect_gpay
 
+    @pytest.mark.parametrize(
+        ("setting", "expected"),
+        [(None, []), ("example.org\nwww.example.org", ["example.org", "www.example.org"])],
+    )
+    def test_pay_view_passes_apple_pay_domains(
+        self, client, env, make_order_and_payment, setting, expected
+    ):
+        organizer, event, _, _ = env
+        order, payment = make_order_and_payment(
+            state=OrderPayment.PAYMENT_STATE_PENDING,
+            info={
+                "checkout_id": "chk-123",
+                "valid_until": (now() + timedelta(minutes=20)).isoformat(),
+            },
+        )
+        with scope(organizer=organizer):
+            if setting is not None:
+                event.settings.set("payment_sumup_checkout_apple_pay_domains", setting)
+            url = eventreverse(
+                event,
+                "plugins:pretix_sumup_checkout:pay",
+                kwargs={
+                    "order": order.code,
+                    "payment": payment.pk,
+                    "hash": order.tagged_secret(SECRET_TAG),
+                },
+            )
+
+        match = re.search(
+            r'<script id="sumup-config" type="application/json">(.*?)</script>',
+            client.get(url).content.decode("utf-8"),
+        )
+        assert match is not None
+        assert json.loads(match.group(1))["applePayDomains"] == expected
+
     def test_pay_view_google_pay_adds_csp_directives(self, client, env, make_order_and_payment):
         organizer, event, _, _ = env
         order, payment = make_order_and_payment(
