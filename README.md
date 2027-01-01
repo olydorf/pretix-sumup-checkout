@@ -139,7 +139,7 @@ Everything CI and the release build execute is pinned, with a minimum release ag
 | --- | --- | --- |
 | GitHub Actions | Commit SHAs in `.github/workflows/` | Dependabot (weekly) |
 | Dev tools (`ruff`, `zizmor`, `pytest`, `pretix`) | `uv.lock` | Dependabot (weekly) |
-| Build dependencies (`setuptools`, `pretix-plugin-build`, `Django`) | `build-constraints.txt` (with hashes) | Manually (see below) |
+| Build dependencies (`setuptools`, `pretix-plugin-build`, `Django`) | `build-constraints.txt` (with hashes) | Dependabot (weekly); see below to regenerate |
 | `uv` | `version:` on `setup-uv` in each workflow | Manually (use a version listed in `setup-uv`'s known checksums; `require-checksums` fails the job otherwise) |
 | Python | `.python-version` | Manually |
 | Runner image | `runs-on` in `.github/workflows/` | Manually |
@@ -150,6 +150,8 @@ To regenerate `build-constraints.txt` (keep the requirements list in sync with `
 ```bash
 printf 'setuptools>=61\npretix-plugin-build\n' | uv pip compile - --universal --generate-hashes --exclude-newer "7 days" -o build-constraints.txt
 ```
+
+Dependabot updates `build-constraints.txt` under the `uv` group independently of `uv.lock`, so transitive versions (e.g. `asgiref`, `Django`) can differ between the two files; regenerate it with the command above when changing `[build-system] requires` or if `uv build --require-hashes` fails on a missing transitive dependency or hash.
 
 > **Note:** System packages installed via `apt` (`gettext`) are pulled from the Ubuntu archive at run time and are not pinned.
 
