@@ -2,6 +2,10 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
+## 0.4.0 — 2027-01-01
+
+- New event setting (**Websites with Apple Pay in the pretix widget**) to offer Apple Pay inside the pretix embed widget on listed websites. On those domains, the Apple Pay session is requested for the outer website's domain instead of the shop's (unless Apple Pay is excluded from the Payment Widget payment methods). Empty by default, so existing shops are unchanged; each listed domain must be verified for Apple Pay in SumUp and host the domain association file.
+
 ## 0.3.0 — 2026-12-26
 
 - New setting to choose the payment methods in the Payment Widget, for example to leave out PayPal. Leaving out Google Pay also drops its scripts and CSP exceptions, and the overlay fallback banner stays hidden until needed when all selected methods are already framed.
