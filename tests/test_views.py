@@ -43,6 +43,7 @@ class TestPayView:
         body = resp.content.decode("utf-8")
         assert 'id="sumup-config"' in body
         assert "chk-123" in body
+        assert "applePayDomains" not in body
         assert "X-Frame-Options" not in resp.headers
 
         csp = resp.headers.get("Content-Security-Policy", "")
@@ -57,17 +58,17 @@ class TestPayView:
         assert "'unsafe-inline'" not in script_src
 
     @pytest.mark.parametrize(
-        ("selected", "expect_gpay"),
+        ("selected", "expect_gpay", "expect_apple_pay"),
         [
-            (None, True),
-            ([], True),
-            (["card", "apple_pay"], False),
-            (["card", "google_pay"], True),
+            (None, True, True),
+            ([], True, True),
+            (["card", "apple_pay"], False, True),
+            (["card", "google_pay"], True, False),
         ],
         ids=["unset", "empty", "without-google-pay", "with-google-pay"],
     )
     def test_pay_view_limits_payment_methods(
-        self, client, env, make_order_and_payment, selected, expect_gpay
+        self, client, env, make_order_and_payment, selected, expect_gpay, expect_apple_pay
     ):
         organizer, event, _, _ = env
         order, payment = make_order_and_payment(
@@ -79,6 +80,9 @@ class TestPayView:
         )
         with scope(organizer=organizer):
             event.settings.set("payment_sumup_checkout_google_pay_merchant_id", "BCR2DN4T12345678")
+            event.settings.set(
+                "payment_sumup_checkout_apple_pay_domains", "example.org\nwww.example.org"
+            )
             if selected is not None:
                 event.settings.set("payment_sumup_checkout_payment_methods", selected)
             url = eventreverse(
@@ -101,6 +105,9 @@ class TestPayView:
         config = json.loads(match.group(1))
         assert config.get("paymentMethods") == (selected or None)
         assert ("googlePay" in config) is expect_gpay
+        assert config.get("applePayDomains") == (
+            ["example.org", "www.example.org"] if expect_apple_pay else None
+        )
         csp = resp.headers.get("Content-Security-Policy", "")
         assert ("https://pay.google.com" in csp) is expect_gpay
 

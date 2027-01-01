@@ -151,8 +151,11 @@ class PayView(View):
         provider = payment_obj.payment_provider
         methods = provider.settings.get("payment_methods", as_type=list)
         gpay_id = (provider.settings.get("google_pay_merchant_id") or "").strip()
+        apple_pay_domains = (provider.settings.get("apple_pay_domains") or "").split()
         if methods and "google_pay" not in methods:
             gpay_id = ""
+        if methods and "apple_pay" not in methods:
+            apple_pay_domains = []
         nonce = secrets.token_urlsafe(16)
         add_to_response_csp_via_request(
             request, _build_widget_csp(nonce, enable_google_pay=bool(gpay_id))
@@ -178,6 +181,8 @@ class PayView(View):
                 "merchantId": gpay_id,
                 "merchantName": str(request.event.name),
             }
+        if apple_pay_domains:
+            sumup_config["applePayDomains"] = apple_pay_domains
 
         return render(
             request,

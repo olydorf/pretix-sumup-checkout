@@ -22,6 +22,15 @@ msgstr "Zahlungsarten im Payment Widget"
 msgid "If you don't select any, all methods available in your SumUp account are offered. SumUp's own page ignores this setting."
 msgstr "Wenn du nichts auswählst, werden alle in deinem SumUp-Konto verfügbaren Zahlungsarten angeboten. Die Seite von SumUp ignoriert diese Einstellung."
 
+msgid "Websites with Apple Pay in the pretix widget"
+msgstr "Websites mit Apple Pay im pretix-Widget"
+
+msgid "One domain per line, for example www.example.org. Each one must be verified for Apple Pay in your SumUp account, otherwise payments fail."
+msgstr "Eine Domain pro Zeile, zum Beispiel www.example.org. Jede muss in deinem SumUp-Konto für Apple Pay verifiziert sein, sonst schlagen Zahlungen fehl."
+
+msgid "%(domain)s is not a domain. Leave out https:// and paths."
+msgstr "%(domain)s ist keine Domain. Bitte ohne https:// und Pfad angeben."
+
 msgid "Preselect this payment method"
 msgstr "Diese Zahlungsmethode vorauswählen"
 
