@@ -2,10 +2,6 @@
 
 All notable changes to `pretix-sumup-checkout` will be documented in this file.
 
-## 0.4.0 — 2027-01-01
-
-- Apple Pay in the pretix embed widget, for websites listed in a new setting. Each website must be verified for Apple Pay in SumUp.
-
 ## 0.3.0 — 2026-12-26
 
 - New setting to choose the payment methods in the Payment Widget, for example to leave out PayPal. Leaving out Google Pay also drops its scripts and CSP exceptions, and the overlay fallback banner stays hidden until needed when all selected methods are already framed.

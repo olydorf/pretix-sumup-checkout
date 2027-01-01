@@ -302,7 +302,11 @@ class TestProviderSettings:
     @pytest.mark.parametrize(
         ("value", "expected"),
         [
-            ("Example.org\r\n www.example.org \n", "example.org\nwww.example.org"),
+            (
+                "Example.org\r\n www.example.org \n example.org\n",
+                "example.org\nwww.example.org",
+            ),
+            ("xn--bcher-kva.de", "xn--bcher-kva.de"),
             ("", ""),
             (None, ""),
         ],
@@ -314,7 +318,16 @@ class TestProviderSettings:
             data = SumUpCheckout(event).settings_form_clean({field: value})
         assert data[field] == expected
 
-    @pytest.mark.parametrize("value", ["https://example.org", "example.org/shop", "a.org,b.org"])
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "https://example.org",
+            "example.org/shop",
+            "a.org,b.org",
+            "example.org.",
+            "bücher.de",
+        ],
+    )
     def test_apple_pay_domains_reject_other_input(self, env, value):
         organizer, event, _, _ = env
         field = "payment_sumup_checkout_apple_pay_domains"

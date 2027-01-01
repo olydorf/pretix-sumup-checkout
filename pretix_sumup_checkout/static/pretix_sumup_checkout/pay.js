@@ -42,7 +42,7 @@
 
   function findApplePayDomain() {
     var origins = window.location.ancestorOrigins;
-    if (!framed || !origins || !origins.length) return undefined;
+    if (!framed || !cfg.applePayDomains || !origins || !origins.length) return undefined;
     var topOrigin = origins[origins.length - 1];
     return cfg.applePayDomains.find(function (domain) {
       return topOrigin === "https://" + domain;
@@ -58,6 +58,7 @@
     var sessionRequests = new WeakSet();
     proto.open = function (_method, url) {
       if (/\/apple-pay-session$/.test(url)) sessionRequests.add(this);
+      else sessionRequests.delete(this);
       return open.apply(this, arguments);
     };
     proto.send = function (body) {

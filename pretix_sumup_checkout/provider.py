@@ -12,7 +12,7 @@ from typing import Any
 from django import forms
 from django.conf import settings as django_settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
-from django.core.validators import validate_domain_name
+from django.core.validators import DomainNameValidator
 from django.db import transaction
 from django.http import HttpRequest
 from django.template.loader import get_template
@@ -44,6 +44,7 @@ logger = logging.getLogger(__name__)
 CHECKOUT_VALIDITY = timedelta(minutes=30)
 SECRET_TAG = "plugins:pretix_sumup_checkout:payment"
 CONFIG_SECTION = "sumup_checkout"
+_validate_apple_pay_domain = DomainNameValidator(accept_idna=False)
 
 PAYMENT_METHODS = {
     "card": _("Card"),
@@ -478,10 +479,12 @@ class SumUpCheckout(BasePaymentProvider):
 
         domains_field = f"payment_{self.identifier}_apple_pay_domains"
         if domains_field in data:
-            domains = (data[domains_field] or "").lower().split()
+            domains = list(dict.fromkeys((data[domains_field] or "").lower().split()))
             for domain in domains:
                 try:
-                    validate_domain_name(domain)
+                    if domain.endswith("."):
+                        raise ValidationError("trailing dot")
+                    _validate_apple_pay_domain(domain)
                 except ValidationError:
                     raise ValidationError(
                         {
